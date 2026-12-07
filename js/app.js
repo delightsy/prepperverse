@@ -460,12 +460,16 @@
       dlg.close();
     });
     $('[data-action="cancel"]', dlg).addEventListener('click', () => dlg.close());
+    // exclusão em dois toques (confirm() é bloqueado em alguns visualizadores)
+    let armed = false;
+    function disarm() { armed = false; del.textContent = 'Excluir'; }
     del.addEventListener('click', () => {
-      if (current && confirm(`Excluir o perfil "${current.name}"?`)) {
-        profilesView.remove(current.id);
-        dlg.close();
-      }
+      if (!current) return;
+      if (!armed) { armed = true; del.textContent = 'Confirmar exclusão'; return; }
+      profilesView.remove(current.id);
+      dlg.close();
     });
+    dlg.addEventListener('close', disarm);
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
     return { open, isOpen: () => dlg.open };
