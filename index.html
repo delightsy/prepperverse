@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prepperverse</title>
+  <meta name="theme-color" content="#02060d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="on-intro">
+
+  <!-- Camadas de fundo compartilhadas entre a intro e a tela de perfis -->
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="sweep" aria-hidden="true"></div>
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="intro" aria-label="Prepperverse Original">
+    <div class="intro__camera">
+      <div class="intro__rays"></div>
+      <div class="intro__halo"></div>
+      <div class="intro__beam"></div>
+      <div class="intro__bloom"></div>
+
+      <div class="intro__stage">
+        <div class="logo">
+          <div class="logo__wordwrap">
+            <h1 class="logo__word" aria-label="Prepperverse"></h1>
+            <div class="logo__shine" aria-hidden="true"></div>
+            <span class="logo__glint" aria-hidden="true"></span>
+          </div>
+          <p class="logo__sub"><span>ORIGINAL</span></p>
+        </div>
+        <div class="intro__flare" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="intro__flash" aria-hidden="true"></div>
+    <button class="skip" type="button">Pular intro <span aria-hidden="true">›</span></button>
+  </section>
+
+  <!-- ============ PERFIS ============ -->
+  <section id="profiles" class="profiles" aria-labelledby="profiles-title" hidden>
+    <div class="brand" aria-hidden="true">PREPPERVERSE</div>
+
+    <header class="profiles__head">
+      <h2 id="profiles-title" class="profiles__title">Quem está assistindo?</h2>
+      <p class="profiles__subtitle">Escolha um perfil para entrar no universo</p>
+    </header>
+
+    <div class="stage">
+      <span class="stage__beam" aria-hidden="true"></span>
+      <ul class="grid" role="list"></ul>
+    </div>
+
+    <button class="manage" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Gerenciar perfis</span>
+    </button>
+  </section>
+
+  <!-- ============ BOAS-VINDAS ============ -->
+  <section id="welcome" class="welcome" aria-live="polite" hidden>
+    <div class="welcome__avatar"></div>
+    <p class="welcome__eyebrow">PREPPERVERSE</p>
+    <h2 class="welcome__title">Olá, <span class="welcome__name"></span></h2>
+    <p class="welcome__text">Preparando o seu universo…</p>
+    <div class="welcome__bar"><span></span></div>
+    <button class="welcome__back" type="button">‹ Trocar perfil</button>
+  </section>
+
+  <!-- ============ EDITOR DE PERFIL ============ -->
+  <dialog id="editor" class="editor">
+    <form class="editor__card" novalidate>
+      <div class="editor__preview"><span></span></div>
+      <h3 class="editor__title">Editar perfil</h3>
+      <label class="field">
+        <span>Nome</span>
+        <input name="name" maxlength="16" autocomplete="off" required>
+      </label>
+      <fieldset class="swatches">
+        <legend>Cor do perfil</legend>
+        <div class="swatches__list"></div>
+      </fieldset>
+      <div class="editor__actions">
+        <button type="button" class="btn btn--danger" data-action="delete">Excluir</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" data-action="cancel">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
