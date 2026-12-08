@@ -94,7 +94,7 @@
     if (!p) return '';
     if (t.type === 'series') {
       const ep = t.episodes[p.e - 1];
-      return `T1:E${p.e} · ${Math.max(1, Math.round(ep.runtime * (1 - p.p)))} min restantes`;
+      return `${epTag(ep)} · ${Math.max(1, Math.round(ep.runtime * (1 - p.p)))} min restantes`;
     }
     return `${fmtRun(Math.max(1, Math.round(t.runtime * (1 - p.p))))} restantes`;
   }
@@ -115,9 +115,13 @@
   };
   const liven = (a) => { hydrate(a, true); a.classList.add('is-live'); };
   const show = (a) => (LITE ? hydrate(a) : liven(a));
+  // temporadas (Gen V tem duas; o resto, uma)
+  const epTag = (ep) => `T${ep.s || 1}:E${ep.sn || ep.n}`;
+  const seasonOf = (t, n = 1) => (t.seasonList && t.seasonList[n - 1]) || { n: 1, art: t.art, tagline: t.tagline, synopsis: t.synopsis || t.blurb, quotes: t.quotes };
+  const artOf = (t, S) => ({ ...t, art: S.art, id: S.n === 1 ? t.id : `${t.id}s${S.n}` });
   const ratingChip = (r) => `<span class="rating rating--${r}" title="${esc(D.RATING[r] || '')}">${r}</span>`;
   const metaLine = (t) => {
-    const parts = [t.year, t.type === 'series' ? `${t.seasons} temporada` : fmtRun(t.runtime)];
+    const parts = [t.year, t.type === 'series' ? `${t.seasons} temporada${t.seasons > 1 ? 's' : ''}` : fmtRun(t.runtime)];
     return `<span>${parts.join('</span><i></i><span>')}</span><i></i>${ratingChip(t.rating)}`;
   };
 
@@ -142,7 +146,7 @@
   function badges(t) {
     let b = '';
     b += partnerBadge(t);
-    if (t.isNew) b += '<span class="badge badge--new">Novo</span>';
+    if (t.isNew) b += `<span class="badge badge--new">${t.newSeason ? 'Nova temporada' : 'Novo'}</span>`;
     if (t.leaving) b += `<span class="badge badge--leaving">Sai ${daysUntil(t.leaving) <= 30 ? `em ${daysUntil(t.leaving)} dias` : 'em breve'}</span>`;
     if (t.soon) b += `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>`;
     if (t.soon) b += seal(t);
@@ -280,7 +284,7 @@
     return `
       <div class="hero__badges">
         ${t.studios && t.studios.length ? seal(t, 'seal--lg') : t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${partnerBadge(t)}
-        ${t.isNew ? '<span class="badge badge--new">Novo</span><span class="badge badge--plain">Lançamento</span>' : ''}
+        ${t.isNew ? `<span class="badge badge--new">${t.newSeason ? 'Nova temporada' : 'Novo'}</span><span class="badge badge--plain">Lançamento</span>` : ''}
         ${!t.isNew && t.type === 'series' ? '<span class="badge badge--plain">Série</span>' : ''}
       </div>
       <div class="hero__logo">${A.logo(t, 'tlogo--hero')}</div>
@@ -308,7 +312,7 @@
     const picks = [...D.TITLES].sort((a, b) => (hash(a.id + h) % 97) - (hash(b.id + h) % 97)).slice(0, 8);
     const rowsHTML = [
       continueIds.length ? row(`Continuar assistindo como ${profile.name}`, continueIds.map(id => card(BY[id], { progress: true, remove: true })).join(''), { cls: 'row--continue' }) : '',
-      row('Lançamentos e novidades', ['chb2', 'cursedfate', 'moonchildrens', 'ahs', 'elite', 'melicut', 'odessa', 'hotel', 'runeterra', 'exit51'].map(id => card(BY[id])).join('')),
+      row('Lançamentos e novidades', ['genv', 'chb2', 'cursedfate', 'moonchildrens', 'ahs', 'elite', 'melicut', 'odessa', 'hotel', 'runeterra', 'exit51'].map(id => card(BY[id])).join('')),
       `<section class="row reveal row--uni"><header class="row__head"><h2>Estúdios</h2><span class="row__sub">As casas por trás das histórias</span></header>
         <div class="unis">${D.STUDIOS.map((u, i) => `<button class="uni uni--${u.id}" data-act="uni" data-uni="${u.id}" style="--k:${u.art.c[2]};--i:${i}">${art({ art: u.art, id: 'u' + u.id })}<span class="uni__name">${esc(u.name)}</span><span class="uni__line">${ALL.filter(t => inStudio(t, u.id)).length} títulos · ${esc(u.line)}</span></button>`).join('')}</div></section>`,
       row('Top 10 hoje no Prepperverse', D.TOP10.map((id, i) => `<article class="top" data-id="${id}" tabindex="0" style="--k:${BY[id].art.c[2]};--i:${i}"><span class="top__n">${i + 1}</span><div class="top__poster">${art(BY[id])}<div class="card__seal">${seal(BY[id])}</div><div class="card__logo">${A.logo(BY[id])}</div></div></article>`).join(''), { cls: 'row--top' }),
@@ -317,7 +321,7 @@
       row('Séries', series.map(t => card(t)).join('')),
       row('Semideuses', ['chb', 'chb2', 'melicut', 'chbxmas'].map(id => card(BY[id])).join(''), { sub: 'Do acampamento às profecias que ninguém quer cumprir' }),
       row('Para não dormir', ['cursedfate', 'hh', 'ahs', 'moonchildrens', 'possession', 'scream', 'melody', 'crimson', 'scream2'].map(id => card(BY[id])).join('')),
-      row('Parcerias Prepperverse', ['crimson', 'moonchildrens', 'elite', 'godsmonsters'].map(id => card(BY[id])).join(''), { sub: 'Coproduções e independentes que chegam primeiro aqui' }),
+      row('Parcerias Prepperverse', ['genv', 'crimson', 'moonchildrens', 'elite', 'godsmonsters'].map(id => card(BY[id])).join(''), { sub: 'Coproduções e independentes que chegam primeiro aqui' }),
       row('Em breve', D.SOON.map(s => card(BY[s.id])).join(''), { cls: 'row--soon', sub: 'Ative o lembrete e avisamos você' }),
     ].join('');
 
@@ -567,6 +571,7 @@
       case 'leave': closeMenu(); leave(false); break;
       case 'close-modal': closeModal(); break;
       case 'tab': setTab(btn.dataset.tab); break;
+      case 'season': setSeason(+btn.dataset.s, e); break;
       case 'ep': play(id, { ep: +btn.dataset.ep, from: 'ep' }); break;
       case 'cast': closeModal(); openSearch(btn.dataset.q); break;
       case 'close-search': closeSearch(); break;
@@ -574,6 +579,32 @@
       default: break;
     }
   }
+
+  // toque: o elemento afunda um pouco e volta com uma mola. Usa a propriedade "scale" (composta pela GPU),
+  // então não briga com transform/transition já existentes. Espera 70 ms para não reagir ao início de uma rolagem.
+  const PRESS = '.card, .top, .uni, .hbtn, .hround, .cbtn, .ep:not(.ep--locked), .castchip, .studiochip, .extra, .tab, .season, .pbtn, .cnav__links button, .cmodal__close, .me__btn';
+  const DEEP = '.card, .top, .uni, .ep, .extra, .season';
+  let pressEl = null, pressTimer = 0;
+  const scaleTo = (el, keys, opts) => { if (el._pa) el._pa.cancel(); el._pa = el.animate(keys.map(v => ({ scale: String(v) })), opts); };
+  const cur = (el) => { const v = getComputedStyle(el).scale; return v === 'none' ? 1 : parseFloat(v) || 1; };
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || reduceMotion || !e.target.closest) return;
+    const el = e.target.closest(PRESS);
+    if (!el || !el.animate) return;
+    clearTimeout(pressTimer);
+    pressEl = el;
+    pressTimer = setTimeout(() => { pressTimer = 0; if (pressEl === el) scaleTo(el, [1, el.matches(DEEP) ? 0.965 : 0.92], { duration: 150, easing: 'cubic-bezier(.3,0,.5,1)', fill: 'forwards' }); }, 70);
+  }, { passive: true });
+  const release = (tap) => {
+    const el = pressEl;
+    pressEl = null;
+    if (!el) return;
+    const d = el.matches(DEEP) ? 0.965 : 0.92;
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = 0; if (tap) scaleTo(el, [1, d, 1], { duration: 420, easing: 'cubic-bezier(.25,1,.4,1)' }); return; }
+    scaleTo(el, [cur(el), 1], { duration: 520, easing: 'cubic-bezier(.25,1.6,.45,1)' });
+  };
+  document.addEventListener('pointerup', () => release(true), { passive: true });
+  document.addEventListener('pointercancel', () => release(false), { passive: true });
 
   // teclado: Enter abre o cartão focado
   root.addEventListener('keydown', (e) => {
@@ -634,7 +665,7 @@
 
   /* ---------------- detalhes (modal) ---------------- */
   const modal = document.getElementById('cmodal');
-  let modalTab = '';
+  let modalTab = '', modalSeason = 1;
 
   function openModal(id, from) {
     const t = BY[id];
@@ -642,15 +673,18 @@
     const p = prog(id);
     const isSeries = t.type === 'series';
     const r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
+    const multi = isSeries && t.seasonList && t.seasonList.length > 1;
+    modalSeason = multi && p ? t.episodes[p.e - 1].s : 1;
+    const S = seasonOf(t, modalSeason);
     modal.dataset.id = id;
-    modal.style.setProperty('--k', t.art.c[2]);
+    modal.style.setProperty('--k', S.art.c[2]);
     modal.innerHTML = `
       <div class="cmodal__backdrop" data-act="close-modal"></div>
       <article class="cmodal__panel" role="dialog" aria-modal="true" aria-label="${esc(t.title)}">
         <button class="cmodal__close" data-act="close-modal" aria-label="Fechar">${ICON.close}</button>
-        <header class="cmodal__hero">${art(t, true)}<div class="cmodal__shade"></div>
+        <header class="cmodal__hero"><div class="cmodal__layer">${art(artOf(t, S), true)}</div><div class="cmodal__shade"></div>
           <div class="cmodal__head">
-            <div class="hero__badges">${t.studios && t.studios.length ? seal(t, 'seal--lg') : t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${partnerBadge(t)}${t.isNew ? '<span class="badge badge--new">Novo</span>' : ''}${t.soon ? `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>` : ''}${t.leaving ? `<span class="badge badge--leaving">Sai em ${daysUntil(t.leaving)} dias</span>` : ''}</div>
+            <div class="hero__badges">${t.studios && t.studios.length ? seal(t, 'seal--lg') : t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${partnerBadge(t)}${t.isNew ? `<span class="badge badge--new">${t.newSeason ? 'Nova temporada' : 'Novo'}</span>` : ''}${t.soon ? `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>` : ''}${t.leaving ? `<span class="badge badge--leaving">Sai em ${daysUntil(t.leaving)} dias</span>` : ''}</div>
             ${A.logo(t, 'tlogo--modal')}
             <div class="hero__actions">
               ${t.soon
@@ -663,11 +697,15 @@
           </div>
         </header>
         <div class="cmodal__body">
+          ${multi ? `<div class="seasons" role="tablist" aria-label="Temporadas" style="--n:${t.seasonList.length};--on:${modalSeason - 1}">
+            <span class="seasons__pill" aria-hidden="true"></span>
+            ${t.seasonList.map(x => `<button class="season ${x.n === modalSeason ? 'is-on' : ''}" data-act="season" data-s="${x.n}" role="tab" aria-selected="${x.n === modalSeason}"><span class="season__name">Temporada ${x.n}</span><span class="season__sub">${x.n === t.seasonList.length && t.newSeason ? '<em>Nova</em>' : ''}${t.episodes.filter(ep => ep.s === x.n).length} ep.</span></button>`).join('')}
+          </div>` : ''}
           <div class="cmodal__cols">
-            <div>
+            <div class="cmodal__about">
               <div class="hero__meta">${t.soon ? `<span>${esc(fmtDate(t.date))}</span><i></i><span>${t.type === 'series' ? 'Série' : 'Filme'}</span>` : metaLine(t)}<i></i><span>${esc(t.genres.join(', '))}</span></div>
-              ${t.tagline ? `<p class="cmodal__tag">${esc(t.tagline)}</p>` : ''}
-              <p class="cmodal__syn">${esc(t.synopsis || t.blurb)}</p>
+              ${S.tagline ? `<p class="cmodal__tag">${esc(S.tagline)}</p>` : ''}
+              <p class="cmodal__syn">${esc(S.synopsis)}</p>
               ${t.connection ? `<p class="connection"><span aria-hidden="true">☾</span>${esc(t.connection)}</p>` : ''}
               ${t.memoriam ? Object.entries(t.memoriam).map(([n, y]) => `<p class="tribute"><span class="tribute__candle" aria-hidden="true"><i></i></span><span>Em memória de <b>${esc(n)}</b> <em>${esc(y)}</em>. Obrigado por cada história.</span></p>`).join('') : ''}
             </div>
@@ -702,7 +740,7 @@
   }
   const fmtDate = (iso) => { const d = parseDate(iso); return `${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`; };
 
-  function setTab(tab) {
+  function setTab(tab, swapDir = 0) {
     modalTab = tab;
     const id = modal.dataset.id, t = BY[id];
     $$('.tab', modal).forEach(b => b.classList.toggle('is-on', b.dataset.tab === tab));
@@ -712,15 +750,16 @@
     let html = '';
     if (tab === 'eps') {
       const p = prog(id);
-      html = `<div class="eps"><div class="eps__head"><span>Temporada 1</span><span>${t.locked ? `${t.episodes.length + t.locked} episódios · ${t.episodes.length} disponível` : `${t.episodes.length} episódios`}</span></div>${t.episodes.map(ep => {
+      const S = seasonOf(t, modalSeason), list = t.episodes.filter(ep => (ep.s || 1) === modalSeason), locked = modalSeason === 1 ? t.locked || 0 : 0;
+      html = `<div class="eps ${swapDir ? 'eps--swap' : ''}" style="--dir:${swapDir || 1}"><div class="eps__head"><span>Temporada ${modalSeason}</span><span>${locked ? `${list.length + locked} episódios · ${list.length} disponível` : `${list.length} episódio${list.length > 1 ? 's' : ''}`}</span></div>${list.map((ep, i) => {
         const cur = p && p.e === ep.n, done = p && p.e > ep.n;
-        return `<button class="ep ${cur ? 'is-cur' : ''}" data-act="ep" data-ep="${ep.n}">
-          <span class="ep__n">${ep.n}</span>
-          <span class="ep__thumb">${art({ art: { ...t.art, variant: t.art.variant }, id: t.id + ep.n })}<span class="ep__play">${ICON.play}</span>${cur || done ? `<span class="ep__bar"><span style="width:${done ? 100 : Math.round(p.p * 100)}%"></span></span>` : ''}</span>
+        return `<button class="ep ${cur ? 'is-cur' : ''}" data-act="ep" data-ep="${ep.n}" style="--i:${i}">
+          <span class="ep__n">${ep.sn || ep.n}</span>
+          <span class="ep__thumb">${art({ art: S.art, id: t.id + ep.n })}<span class="ep__play">${ICON.play}</span>${cur || done ? `<span class="ep__bar"><span style="width:${done ? 100 : Math.round(p.p * 100)}%"></span></span>` : ''}</span>
           <span class="ep__txt"><b>${esc(ep.name)}</b><span>${esc(ep.line)}</span></span>
           <span class="ep__dur">${ep.runtime} min</span></button>`;
-      }).join('')}${Array.from({ length: t.locked || 0 }, (_, i) => {
-        const n = t.episodes.length + i + 1;
+      }).join('')}${Array.from({ length: locked }, (_, i) => {
+        const n = list.length + i + 1;
         return `<div class="ep ep--locked" aria-disabled="true">
           <span class="ep__n">${n}</span>
           <span class="ep__thumb"><span class="ep__lock">${ICON.lock}</span></span>
@@ -748,8 +787,58 @@
       </dl>`;
     }
     panel.innerHTML = html;
-    panel.classList.remove('is-in'); void panel.offsetWidth; panel.classList.add('is-in');
+    if (!swapDir) { panel.classList.remove('is-in'); void panel.offsetWidth; panel.classList.add('is-in'); }
     $$('.art', panel).forEach(show);
+  }
+
+  function setSeason(n, e) {
+    const t = BY[modal.dataset.id];
+    if (!t || !t.seasonList || n === modalSeason) return;
+    const dir = n > modalSeason ? 1 : -1;
+    modalSeason = n;
+    const S = seasonOf(t, n);
+    modal.style.setProperty('--k', S.art.c[2]);
+    const sw = $('.seasons', modal);
+    sw.style.setProperty('--on', n - 1);
+    $$('.season', sw).forEach(b => { const on = +b.dataset.s === n; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
+    // toque: onda de luz no botão
+    const btn = e && e.target.closest('.season');
+    if (btn) {
+      const br = btn.getBoundingClientRect(), w = document.createElement('span');
+      w.className = 'season__wave';
+      w.style.cssText = `left:${(e.clientX || br.left + br.width / 2) - br.left}px;top:${(e.clientY || br.top + br.height / 2) - br.top}px`;
+      btn.append(w); setTimeout(() => w.remove(), 800);
+    }
+    // capa: a nova arte se abre num círculo a partir do ponto tocado (ou do rodapé da capa)
+    const hero = $('.cmodal__hero', modal), hr = hero.getBoundingClientRect();
+    const x = Math.min(hr.width, Math.max(0, (e && e.clientX ? e.clientX : hr.left + hr.width / 2) - hr.left));
+    const y = Math.min(hr.height, Math.max(0, (e && e.clientY ? e.clientY : hr.bottom) - hr.top));
+    const layers = $$('.cmodal__layer', hero);
+    layers.slice(0, -1).forEach(l => l.remove());
+    const prev = layers[layers.length - 1];
+    prev.classList.add('is-leaving');
+    prev.insertAdjacentHTML('afterend', `<div class="cmodal__layer is-entering" style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px">${art(artOf(t, S), true)}</div><span class="cmodal__burst" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px"></span>`);
+    const burst = prev.nextElementSibling.nextElementSibling;
+    setTimeout(() => { prev.remove(); burst.remove(); }, reduceMotion ? 0 : 950);
+    // texto da temporada
+    const swap = (el, txt) => {
+      if (!el) return;
+      if (reduceMotion || !el.animate) { el.textContent = txt; return; }
+      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate3d(${-dir * 22}px,0,0)` }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' }).onfinish = () => {
+        el.textContent = txt;
+        el.animate([{ opacity: 0, transform: `translate3d(${dir * 22}px,0,0)` }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
+      };
+    };
+    swap($('.cmodal__tag', modal), S.tagline);
+    swap($('.cmodal__syn', modal), S.synopsis);
+    // botão principal assiste à temporada escolhida (se ainda não começou)
+    const pb = $('.cmodal__head [data-act="play"], .cmodal__head [data-act="ep"]', modal);
+    if (pb && !prog(t.id)) {
+      const first = t.episodes.find(ep => ep.s === n);
+      pb.dataset.act = n === 1 ? 'play' : 'ep'; pb.dataset.ep = first.n;
+      swap($('.hbtn__txt', pb), `Assistir ${epTag(first)}`);
+    }
+    if (modalTab === 'eps') setTab('eps', dir);
   }
 
   function closeModal() {
@@ -780,10 +869,11 @@
     closeModal();
     const dur = trailer ? 150 : t.type === 'series' ? t.episodes[e - 1].runtime * 60 : t.runtime * 60;
     const epObj = !trailer && t.type === 'series' && t.episodes ? t.episodes[e - 1] : null;
-    Object.assign(player, { open: true, t, e, dur, time: start * dur, playing: false, trailer, speed: 1, subs: true, lastMove: performance.now(), quote: -1, intro: !trailer && (t.original || (t.studios && t.studios.length > 0)) });
-    pl.style.setProperty('--k', t.art.c[2]);
+    const S = seasonOf(t, epObj ? epObj.s : trailer && modal.dataset.id === t.id && !modal.hidden ? modalSeason : 1);
+    Object.assign(player, { open: true, t, e, dur, time: start * dur, playing: false, trailer, speed: 1, subs: true, lastMove: performance.now(), quote: -1, quotes: S.quotes, intro: !trailer && (t.original || (t.studios && t.studios.length > 0)) });
+    pl.style.setProperty('--k', S.art.c[2]);
     pl.innerHTML = `
-      <div class="player__stage">${art(t, true)}</div>
+      <div class="player__stage">${art(artOf(t, S), true)}</div>
       <div class="player__grain"></div>
       ${player.intro ? `<div class="player__intro"><div class="pintro"><span class="pintro__w">${t.studios && t.studios.length ? esc(t.studios.map(x => SEAL_NAME[x]).join(' × ')) : 'PREPPERVERSE'}</span><span class="pintro__o">ORIGINAL</span></div></div>` : ''}
       <div class="player__title">${A.logo(t, 'tlogo--player')}</div>
@@ -791,7 +881,7 @@
       <div class="player__ui">
         <div class="player__top">
           <button class="pbtn" data-p="close" aria-label="Voltar">${ICON.back}</button>
-          <div class="player__name"><b>${esc(t.title)}</b><span>${trailer ? 'Trailer' : epObj ? `T1:E${e} · ${esc(epObj.name)}` : esc(t.tagline)}</span></div>
+          <div class="player__name"><b>${esc(t.title)}</b><span>${trailer ? 'Trailer' : epObj ? `${epTag(epObj)} · ${esc(epObj.name)}` : esc(t.tagline)}</span></div>
           <span class="player__note">Prévia do player · mídia em breve</span>
         </div>
         <div class="player__center">
@@ -800,7 +890,7 @@
           <button class="pbtn pbtn--mid" data-p="ff" aria-label="Avançar 10 segundos">${ICON.ff}<small>10</small></button>
         </div>
         <button class="player__skip" data-p="skip">Pular abertura</button>
-        ${epObj && e < t.episodes.length ? `<button class="player__next" data-p="next">${ICON.next}<span>Próximo episódio<small>T1:E${e + 1} · ${esc(t.episodes[e].name)}</small></span></button>` : ''}
+        ${epObj && e < t.episodes.length ? `<button class="player__next" data-p="next">${ICON.next}<span>Próximo episódio<small>${epTag(t.episodes[e])} · ${esc(t.episodes[e].name)}</small></span></button>` : ''}
         <div class="player__bottom">
           <div class="scrub" data-p="scrub"><div class="scrub__buf"></div><div class="scrub__fill"></div><div class="scrub__knob"></div><div class="scrub__tip">0:00</div></div>
           <div class="player__row">
@@ -859,7 +949,7 @@
     const nx = $('.player__next', pl);
     if (nx) nx.classList.toggle('is-shown', f > 0.92);
     const subs = $('.player__subs', pl);
-    const Q = player.t.quotes || (player.t.blurb || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+    const Q = player.quotes || player.t.quotes || (player.t.blurb || '').split(/(?<=[.!?])\s+/).filter(Boolean);
     const qi = player.subs && player.playing ? Math.floor(player.time / 6) % (Q.length + 1) : -1;
     if (qi !== player.quote) {
       player.quote = qi;
@@ -871,7 +961,7 @@
   function finishPlayback() {
     if (player.trailer) { closePlayer(); toast('Fim do trailer'); return; }
     const t = player.t;
-    if (t.type === 'series' && player.e < t.episodes.length) { toast(`Próximo: T1:E${player.e + 1}`, t.art.c[2]); nextEpisode(); }
+    if (t.type === 'series' && player.e < t.episodes.length) { toast(`Próximo: ${epTag(t.episodes[player.e])}`, t.art.c[2]); nextEpisode(); }
     else closePlayer();
   }
   function nextEpisode() {

@@ -17,7 +17,7 @@ Atalhos: `#perfis` pula a intro; `#catalogo` abre direto no catálogo com o prim
 2. **Quem está assistindo?**: perfis com cor própria; o fundo (estrelas, aurora e spotlight) assume a cor do perfil em foco.
 3. **Boas-vindas** depois de escolher um perfil.
 4. **Catálogo**: destaque rotativo (Camp Half Blood II como lançamento), fileiras, Top 10, selos "<Estúdio> Original", estúdios (Kendall Studios, Meli+, Excalibur, Pamazon, A25 e Parcerias),
-   Filmes, Séries, Em breve (com lembretes), Minha lista, busca (`/`), detalhes com episódios e extras,
+   Filmes, Séries, Em breve (com lembretes), Minha lista, busca (`/`), detalhes com episódios e extras (Gen V tem duas temporadas, com capa, sinopse e episódios próprios em cada uma),
    e um player simulado com legendas, avançar/voltar e próximo episódio.
 
 ## Catálogo

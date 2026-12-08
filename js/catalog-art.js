@@ -622,6 +622,113 @@ window.PV_ART = (() => {
     return s;
   };
 
+  // silhueta de super (pés em y=0, ~300 de altura). pose: hips | fist | cross | wave | point
+  const supe = (x, y, sc, { pose = 'hips', cape = false, hair = 'short', fill = '#04050a', fem = false } = {}) => {
+    const arm = {
+      hips: ['-42,-226 -82,-176 -36,-136', '42,-226 82,-176 36,-136'],
+      fist: ['-42,-226 -82,-176 -36,-136', '42,-226 72,-282 80,-346'],
+      cross: ['-42,-226 -54,-170 28,-182', '42,-226 54,-170 -28,-182'],
+      wave: ['-42,-226 -56,-160 -50,-100', '42,-226 96,-262 108,-326'],
+      point: ['-42,-226 -56,-160 -50,-100', '42,-226 112,-214 168,-222'],
+    }[pose];
+    const sh = fem ? 36 : 48, wa = fem ? 22 : 30, hp = fem ? 38 : 32;
+    let g = '';
+    if (cape) g += `<path class="a-sway" style="--t:4.5s;transform-origin:0px -236px" d="M${-sh + 4} -236 Q-90 -120 -120 -6 L120 -6 Q90 -120 ${sh - 4} -236 Z" opacity=".92"/>`;
+    if (hair === 'long') g += `<path d="M-30 -270 Q-40 -200 -28 -180 L28 -180 Q40 -200 30 -270 Z"/>`;
+    g += `<circle cx="0" cy="-268" r="${fem ? 21 : 23}"/><rect x="-9" y="-252" width="18" height="18"/>`;
+    g += `<polygon points="${-sh},-238 ${sh},-238 ${wa},-138 ${-wa},-138"/>`;
+    g += `<polygon points="${-hp},-140 ${hp},-140 40,0 15,0 0,-96 -15,0 -40,0"/>`;
+    g += `<g fill="none" stroke="${fill}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"><polyline points="${arm[0]}"/><polyline points="${arm[1]}"/></g>`;
+    return `<g transform="translate(${x} ${y}) scale(${sc})" fill="${fill}">${g}</g>`;
+  };
+
+  // Gen V, T1: cinco superes posando, a torre da Vought atrás e a multidão de celulares na frente
+  M.supes = (c, R, id) => {
+    const [, , k] = c;
+    let s = '';
+    const TX = CX + 60;
+    s += `<circle cx="${TX}" cy="170" r="420" fill="url(#${id}-glow)"/>`;
+    // prédios ao fundo
+    let city = '';
+    for (let x = -20; x < 1620;) { const w = n1(60 + R() * 90), h = n1(180 + R() * 260); if (Math.abs(x + w / 2 - TX) > 200) city += `<rect x="${x}" y="${n1(720 - h)}" width="${w}" height="${h + 40}"/>`; x += w + 6; }
+    s += `<g fill="#0a1020" opacity=".9">${city}</g>`;
+    // torre da Vought
+    s += `<path d="M${TX - 130} 760 L${TX - 104} 120 L${TX} 40 L${TX + 104} 120 L${TX + 130} 760 Z" fill="#0b1427"/>`;
+    s += `<path d="M${TX} 40 L${TX + 104} 120 L${TX + 130} 760 L${TX} 760 Z" fill="#101c35"/>`;
+    let win = '';
+    for (let r = 0; r < 26; r++) for (let q = -3; q <= 3; q++) if (R() > 0.45) win += `<rect x="${TX + q * 28 - 6}" y="${190 + r * 21}" width="12" height="8" opacity="${n1(0.15 + R() * 0.45)}"/>`;
+    s += `<g fill="#ffe2a0">${win}</g>`;
+    s += `<g class="a-breathe" style="--t:4s"><circle cx="${TX}" cy="128" r="46" fill="${k}" opacity=".22"/><circle cx="${TX}" cy="128" r="34" fill="none" stroke="${k}" stroke-width="5"/><path d="M${TX - 20} 110 L${TX} 150 L${TX + 20} 110" fill="none" stroke="${k}" stroke-width="9" stroke-linejoin="round"/></g>`;
+    // holofotes
+    s += `<g opacity=".16" fill="${k}">${[-1, 1].map(d => `<polygon class="a-sway" style="--t:${d > 0 ? 7 : 6}s;transform-origin:${TX + d * 360}px 900px" points="${TX + d * 360},900 ${TX + d * 160},40 ${TX + d * 60},40"/>`).join('')}</g>`;
+    // palco
+    s += `<rect x="${TX - 420}" y="716" width="840" height="40" rx="6" fill="#070b16"/><rect x="${TX - 420}" y="712" width="840" height="5" fill="${k}" opacity=".7"/>`;
+    // os cinco
+    s += `<circle cx="${TX}" cy="600" r="300" fill="url(#${id}-glow)"/>`;
+    s += supe(TX - 300, 714, 0.92, { pose: 'cross', fem: true, hair: 'long' });
+    s += supe(TX - 150, 714, 1.0, { pose: 'wave' });
+    s += supe(TX, 716, 1.12, { pose: 'fist', cape: true });
+    s += supe(TX + 150, 714, 1.0, { pose: 'hips', fem: true, hair: 'long', cape: true });
+    s += supe(TX + 300, 714, 0.94, { pose: 'point' });
+    // multidão com celulares
+    let crowd = '', phones = '', flashes = '';
+    for (let i = 0; i < 26; i++) {
+      const x = n1(-30 + i * 64 + R() * 24), y = n1(842 + R() * 26), sc = n1(0.9 + R() * 0.3);
+      crowd += `<g transform="translate(${x} ${y}) scale(${sc})"><circle cx="0" cy="-30" r="26"/><rect x="-46" y="-6" width="92" height="90" rx="30"/></g>`;
+      if (R() > 0.4) {
+        const px = n1(x + (R() - 0.5) * 30), py = n1(y - 96 - R() * 30);
+        crowd += `<line x1="${n1(x + 24)}" y1="${n1(y + 4)}" x2="${px}" y2="${n1(py + 18)}" stroke="#020307" stroke-width="13" stroke-linecap="round"/>`;
+        phones += `<rect x="${n1(px - 11)}" y="${py}" width="22" height="36" rx="4"/>`;
+        if (R() > 0.45) flashes += `<circle class="a-ping" style="--t:${n1(2.4 + R() * 3)}s;--d:${n1(-R() * 5)}s" cx="${px}" cy="${n1(py + 6)}" r="7" fill="#fff"/>`;
+      }
+    }
+    s += `<g fill="#020307">${crowd}</g><g fill="#d9e6ff" opacity=".85">${phones}</g>${flashes}`;
+    return s;
+  };
+
+  // Gen V, T2: duas silhuetas novas — ela, psicodélica, entre cogumelos; ele, loiro, dentro de um campo de força azul
+  M.supes2 = (c, R, id) => {
+    const [, , k] = c;
+    const PSY = ['#ff4fd8', '#ff9a3c', '#ffe14d', '#3dffb0', '#7a5cff'];
+    let s = '';
+    const WX = CX - 290, MX = CX + 190;
+    // aura psicodélica atrás dela
+    s += `<circle cx="${WX}" cy="330" r="420" fill="url(#${id}-psy)"/>`;
+    s += `<g class="a-spin" style="--t:60s">${PSY.map((col, i) => `<circle cx="${WX}" cy="330" r="${150 + i * 46}" fill="none" stroke="${col}" stroke-width="10" stroke-dasharray="${40 + i * 8} ${26 + i * 6}" opacity="${n1(0.55 - i * 0.06)}"/>`).join('')}</g>`;
+    // campo de força dele
+    s += `<circle cx="${MX}" cy="420" r="430" fill="url(#${id}-glow)"/>`;
+    let hex = '';
+    for (let r = -4; r <= 4; r++) for (let q = -5; q <= 5; q++) {
+      const hx = MX + q * 62 + (r % 2 ? 31 : 0), hy = 430 + r * 54;
+      if (Math.hypot(hx - MX, (hy - 430) * 1.05) > 270) continue;
+      hex += `<path d="M${hx} ${hy - 34} L${hx + 30} ${hy - 17} L${hx + 30} ${hy + 17} L${hx} ${hy + 34} L${hx - 30} ${hy + 17} L${hx - 30} ${hy - 17} Z"/>`;
+    }
+    s += `<g class="a-breathe" style="--t:3.4s"><circle cx="${MX}" cy="430" r="290" fill="${k}" opacity=".1"/><g fill="none" stroke="${k}" stroke-width="2.4" opacity=".55">${hex}</g><circle cx="${MX}" cy="430" r="292" fill="none" stroke="#bfe6ff" stroke-width="5" opacity=".8"/></g>`;
+    s += `<circle class="a-breathe" style="--t:2.2s" cx="${MX}" cy="430" r="120" fill="${k}" opacity=".35" filter="url(#${id}-g)"/>`;
+    // chão
+    s += `<path d="M-20 820 Q800 770 1620 820 L1620 920 L-20 920 Z" fill="#05030a"/>`;
+    // cogumelos ao redor dela
+    let shrooms = '';
+    for (let i = 0; i < 9; i++) {
+      const x = n1(WX - 400 + i * 96 + R() * 30), h = n1(60 + R() * 110), w = n1(40 + R() * 46), col = PSY[i % PSY.length], y = n1(826 + R() * 30);
+      shrooms += `<g class="a-bob" style="--t:${n1(3 + R() * 2)}s;--d:${n1(-R() * 3)}s"><rect x="${n1(x - 7)}" y="${n1(y - h)}" width="14" height="${h}" rx="6" fill="#0a0612"/><path d="M${n1(x - w)} ${n1(y - h + 6)} Q${x} ${n1(y - h - w * 1.1)} ${n1(x + w)} ${n1(y - h + 6)} Z" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="4"/><circle cx="${n1(x - w * 0.35)}" cy="${n1(y - h - w * 0.25)}" r="5" fill="${col}"/><circle cx="${n1(x + w * 0.3)}" cy="${n1(y - h - w * 0.4)}" r="4" fill="${col}"/></g>`;
+    }
+    // ela: silhueta com cabelo volumoso em contorno colorido
+    let hair = '';
+    for (let i = 0; i < 12; i++) { const a = Math.PI * 0.8 + (i / 11) * Math.PI * 1.4; hair += `<circle cx="${n1(Math.cos(a) * 24)}" cy="${n1(-274 + Math.sin(a) * 24)}" r="${n1(15 + R() * 6)}"/>`; }
+    hair += `<path d="M-38 -268 Q-50 -200 -40 -168 L-18 -200 Z M38 -268 Q50 -200 40 -168 L18 -200 Z"/>`;
+    s += `<g transform="translate(${WX} 900) scale(2.05)"><g fill="none" stroke="url(#${id}-rainbow)" stroke-width="5" opacity=".95">${hair}</g><g fill="#05030a">${hair}</g></g>`;
+    s += supe(WX, 900, 2.05, { pose: 'hips', fem: true, fill: '#05030a' });
+    // ele: largo, de braço estendido, mecha loira acesa pela luz
+    s += supe(MX, 920, 2.25, { pose: 'point', fill: '#03050c' });
+    { const hy = n1(920 - 2.25 * 268), hr = n1(2.25 * 23 + 1); s += `<path d="M${n1(MX - hr * 0.94)} ${n1(hy - hr * 0.34)} A${hr} ${hr} 0 0 1 ${n1(MX + hr * 0.94)} ${n1(hy - hr * 0.34)}" fill="none" stroke="#ffd56b" stroke-width="8" stroke-linecap="round" opacity=".9"/><path d="M${n1(MX - 30)} ${n1(hy - hr + 4)} q14 -16 30 -10 q12 -14 28 -4" fill="none" stroke="#ffd56b" stroke-width="5" stroke-linecap="round" opacity=".75"/>`; }
+    s += `<circle class="a-breathe" style="--t:1.8s" cx="${n1(MX + 2.25 * 170)}" cy="${n1(920 - 2.25 * 222)}" r="30" fill="#bfe6ff" filter="url(#${id}-g)"/>`;
+    s += shrooms;
+    s += particles(R, 16, 'ember', '#ff9ef0', { x0: WX - 400, x1: WX + 300 });
+    s += particles(R, 14, 'ember', '#bfe6ff', { x0: MX - 300, x1: MX + 400 });
+    return s;
+  };
+
   /* ---------- montagem ---------- */
   function svg(art, key = 'x') {
     const id = `pv${++uid}`;
@@ -637,6 +744,8 @@ window.PV_ART = (() => {
         <linearGradient id="${id}-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b7078"/><stop offset=".5" stop-color="#d6dbe2"/><stop offset="1" stop-color="#4a4e55"/></linearGradient>
         <linearGradient id="${id}-fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${k}"/><stop offset=".6" stop-color="#ffb347"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
         <radialGradient id="${id}-vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+        <radialGradient id="${id}-psy"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".45"/><stop offset=".45" stop-color="#7a5cff" stop-opacity=".2"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}-rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset=".3" stop-color="#ff9a3c"/><stop offset=".55" stop-color="#ffe14d"/><stop offset=".8" stop-color="#3dffb0"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
         <filter id="${id}-g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
         <filter id="${id}-b" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
       </defs>
@@ -668,7 +777,7 @@ window.PV_ART = (() => {
     lake: 'bebas', slash: 'bebas', desert: 'bebas',
     sigil: 'cormorant', forest: 'cormorant', arena: 'cormorant',
     deco: 'poiret', roulette: 'poiret', lab: 'mono', farm: 'fell', road: 'fell',
-    witch: 'fell', tarot: 'cinzel', school: 'poiret', moonwood: 'cormorant', city: 'cinzel', studio: 'cinzel', folk: 'fell', mooncult: 'cormorant',
+    witch: 'fell', tarot: 'cinzel', school: 'poiret', moonwood: 'cormorant', city: 'cinzel', studio: 'cinzel', folk: 'fell', mooncult: 'cormorant', supes: 'bebas', supes2: 'bebas',
   };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));

@@ -298,6 +298,38 @@ window.PV_DATA = (() => {
       ],
       art: { motif: 'mooncult', c: ['#04060d', '#141a33', '#cfd8ff'] },
     },
+    {
+      id: 'genv', type: 'series', title: 'Gen V: Sentinels of Liberty',
+      logo: ['Gen V', 'Sentinels of Liberty', ''],
+      year: 2026, seasons: 2, rating: 18, ratingWhy: 'Violência extrema, sexo, drogas, linguagem imprópria',
+      genres: ['Super-heróis', 'Ação', 'Drama', 'Sátira'], universe: 'originais', partner: 'Prime', isNew: true, newSeason: true,
+      tagline: 'Heróis se formam. Estrelas são fabricadas.',
+      synopsis: 'Na Universidade Godolkin, onde a Vought forma a próxima geração de super-heróis, um grupo de superes promissores disputa cada holofote, cada ranking e cada contrato. Ser herói ali não é só salvar pessoas: é ser escolhido. E quanto mais perto do topo eles chegam, mais entendem a promessa que vem junto com a fama: para quem vence, não existe limite algum.',
+      connection: 'Do universo de The Boys.',
+      cast: ['Rudy Pankow', 'Jessica Alexander', 'Chico Lachowski', 'Esme Creed-Miles', 'Nuno Gallego', 'Dove Cameron'],
+      quotes: ['Aqui ninguém quer salvar o mundo. Querem ser vistos salvando.', 'Sorria. A Vought está filmando.', 'Herói é quem a gente decide que é herói.'],
+      episodes: [
+        ['Calouros', 'A Godolkin abre as portas para a turma mais promissora em anos, e para as câmeras da Vought.'],
+        ['Ranking', 'Um placar público decide quem vale um contrato. E quem vira nota de rodapé.'],
+        ['Ensaio fotográfico', 'Cinco alunos posam como equipe antes de saber se confiam uns nos outros.'],
+        ['Sem limites', 'Uma missão sem roteiro mostra até onde cada um está disposto a ir.'],
+        ['Coletiva', 'A versão oficial chega antes da verdade.'],
+        ['Sentinelas da Liberdade', 'A estreia da equipe tem plateia, patrocínio e um preço.'],
+      ],
+      art: { motif: 'supes', c: ['#05070f', '#16233f', '#ffc83d'] },
+      // a 2ª temporada troca sinopse, capa e episódios no modal
+      moreSeasons: [
+        {
+          tagline: 'Cinco viraram equipe. Agora são sete.',
+          synopsis: 'Depois de ascenderem como Sentinelas da Liberdade, Maurício, Evelyn, Greg, Poly e Savage Girl se deparam com uma exigência da Vought: inserir dois novos superes na equipe, queiram eles ou não. E logo vão perceber que os novos colegas têm opiniões bastante pessoais sobre o que significa ser um super-herói.',
+          quotes: ['Ninguém pediu a nossa opinião. Nunca pedem.', 'Você chama isso de heroísmo. Eu chamo de marketing.', 'Respira. As cores param depois de um tempo.'],
+          episodes: [
+            ['Alucinógeno', 'Os dois novos integrantes chegam com câmeras atrás e convicções próprias. A primeira missão juntos sai do controle, e da realidade.'],
+          ],
+          art: { motif: 'supes2', c: ['#06030d', '#1b0c2e', '#4db8ff'] },
+        },
+      ],
+    },
   ];
 
   const SOON = [
@@ -349,8 +381,16 @@ window.PV_DATA = (() => {
   SOON.find(t => t.id === 'godsmonsters').negotiating = true;
 
   // episódios ficam com duração e o número para o player
+  // n = posição geral (usada no progresso); s/sn = temporada e número dentro dela
   TITLES.filter(t => t.type === 'series').forEach(t => {
-    t.episodes = t.episodes.map(([name, line], i) => ({ n: i + 1, name, line, runtime: 44 + ((i * 7 + t.id.length) % 14) }));
+    const extra = t.moreSeasons || [];
+    let g = 0;
+    t.episodes = [t.episodes, ...extra.map(x => x.episodes)].flatMap((list, si) => list.map(([name, line], i) => {
+      const n = ++g;
+      return { n, s: si + 1, sn: i + 1, name, line, runtime: 44 + (((n - 1) * 7 + t.id.length) % 14) };
+    }));
+    t.seasonList = [{ n: 1, tagline: t.tagline, synopsis: t.synopsis, quotes: t.quotes, art: t.art }, ...extra.map((x, i) => ({ ...x, n: i + 2 }))];
+    delete t.moreSeasons;
   });
 
   const TOP10 = ['chb2', 'possession', 'hh', 'got5', 'crimson', 'melody', 'odessa', 'scream', 'chb', 'cassino'];
