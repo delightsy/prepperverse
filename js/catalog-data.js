@@ -66,7 +66,7 @@ window.PV_DATA = (() => {
       id: 'crimson', type: 'movie', title: 'Crimson Circle',
       logo: ['', 'Crimson Circle', ''],
       year: 2025, runtime: 124, rating: 16, ratingWhy: 'Violência, conteúdo perturbador',
-      genres: ['Fantasia sombria', 'Sobrenatural', 'Suspense'], universe: 'terror', original: true,
+      genres: ['Fantasia sombria', 'Sobrenatural', 'Suspense'], universe: 'terror', partner: 'DC',
       tagline: 'Todo poder cobra seu preço em vermelho.',
       synopsis: 'Numa cidade portuária coberta de névoa, um coven mantém há séculos um pacto escrito em sangue: a cada geração, um herdeiro é oferecido ao círculo. Quando a bruxa mais jovem se recusa a cumprir o ritual, desperta um poder que nem as mais antigas sabem nomear, e o círculo que as protegia passa a caçá-la.',
       cast: ['Anya Taylor-Joy'],
@@ -153,7 +153,7 @@ window.PV_DATA = (() => {
       genres: ['Terror', 'Slasher', 'Mistério'], universe: 'terror',
       tagline: 'Atenda. Ele já sabe onde você está.',
       synopsis: 'Um homicídio brutal numa cidade universitária desperta um assassino mascarado que telefona para as vítimas antes de atacar. Para sobreviver, um grupo de jovens precisa descobrir quem está por trás da máscara, sabendo que as regras dos filmes de terror talvez sejam a única coisa que ainda funciona.',
-      cast: ['Margaret Qualley', 'Mikey Madison', 'Lorenzo Zurzolo'],
+      cast: ['Margaret Qualley', 'Mikey Madison', 'Lorenzo Zurzolo', 'Lola Tung'],
       quotes: ['Qual é o seu filme de terror favorito?', 'Regra número um: nunca diga "eu já volto".', 'Todo mundo é suspeito. Inclusive você.'],
       episodes: [
         ['Quem está falando?', 'Uma ligação, uma pergunta e a primeira vítima.'],
@@ -223,6 +223,60 @@ window.PV_DATA = (() => {
       ],
       art: { motif: 'desert', c: ['#190c06', '#7a3412', '#ffb35c'] },
     },
+    {
+      id: 'ahs', type: 'series', title: 'American Horror Story: Witchcraft',
+      logo: ['American Horror Story', 'Witchcraft', ''],
+      year: 2026, seasons: 1, rating: 16, ratingWhy: 'Violência, temas sensíveis, conteúdo sexual',
+      genres: ['Terror', 'Sobrenatural', 'Drama'], universe: 'terror', original: true, isNew: true,
+      tagline: 'Só pode haver uma Suprema.',
+      synopsis: 'Uma nova leva de bruxas chega à Academia Robichaux, em Nova Orleans, no ano em que os sinais anunciam o surgimento de uma nova Suprema. Enquanto o conselho tenta descobrir quem carrega o dom, a rivalidade entre as alunas ferve, e os poderes das jovens bruxas ficam mais fortes, mais sedutores e cada vez mais nocivos. Em Robichaux, coroar uma Suprema sempre exigiu um funeral.',
+      cast: ['Gabbriette', 'Eva Green', 'Mikey Madison', 'Charli XCX', 'Milly Alcock', 'Clara Moneke'],
+      quotes: ['Uma Suprema não pede licença. Ela sobrevive.', 'Toda bruxa nesta casa quer a coroa. Nenhuma quer o preço.', 'O poder está crescendo, e ninguém aqui sabe como desligá-lo.'],
+      episodes: [
+        ['Sangue novo', 'Seis garotas atravessam os portões de Robichaux. Nem todas sairão.'],
+        ['Os sinais', 'A Suprema atual adoece, e as velas da academia se acendem sozinhas.'],
+        ['Transmutação', 'Uma aluna desaparece no meio da aula e reaparece onde não deveria.'],
+        ['Vexação', 'Um feitiço de rivalidade sai do controle durante o baile de inverno.'],
+        ['Descida', 'Para provar seu valor, uma delas precisa voltar do mundo dos mortos.'],
+        ['A coroação', 'O conselho escolhe. O poder discorda.'],
+      ],
+      art: { motif: 'witch', c: ['#07060c', '#1f1430', '#b79cff'] },
+    },
+    {
+      id: 'cursedfate', type: 'series', title: 'Cursed Fate',
+      logo: ['', 'Cursed Fate', ''],
+      year: 2026, seasons: 1, rating: 18, ratingWhy: 'Violência extrema, terror intenso',
+      genres: ['Terror', 'Slasher', 'Sobrenatural'], universe: 'terror', original: true, isNew: true,
+      tagline: 'A carta já foi tirada.',
+      synopsis: 'Numa noite qualquer, um grupo de amigos abre as cartas de um tarô antigo encontrado num brechó, só por diversão. Na manhã seguinte, a primeira carta se cumpre. Agora os Arcanos, distorcidos, famintos e impossíveis de enganar, caçam cada um deles na ordem em que foram tirados. Um slasher sobrenatural em que o destino já está na mesa, e embaralhar de novo não é uma opção.',
+      cast: ['Olivia Cooke', 'Wolfgang Novogratz', 'Jamie Chung', 'Michelle Trachtenberg'],
+      memoriam: { 'Michelle Trachtenberg': '1985–2025' },
+      quotes: ['Não é um jogo se as cartas sabem o seu nome.', 'A Torre caiu. Quem é o próximo?', 'Você não escolhe a carta. A carta escolhe você.'],
+      episodes: [
+        ['A tiragem', 'Seis amigos, seis cartas e uma vela que se recusa a apagar.'],
+      ],
+      locked: 5,
+      art: { motif: 'tarot', c: ['#08060d', '#241532', '#e0b65c'] },
+    },
+    {
+      id: 'elite', type: 'series', title: 'Elite: New Class',
+      logo: ['Elite', 'New Class', ''],
+      year: 2026, seasons: 1, rating: 18, ratingWhy: 'Sexo, drogas, violência',
+      genres: ['Drama', 'Suspense', 'Mistério'], universe: 'originais', partner: 'Netflix', isNew: true,
+      tagline: 'Todo mundo tem um segredo. Alguém tem um corpo.',
+      synopsis: 'Uma nova turma chega ao colégio mais exclusivo do país, e com ela os segredos que o dinheiro sempre conseguiu esconder. Entre festas que terminam tarde demais, relações proibidas e alianças que mudam a cada intervalo, uma morte na noite de boas-vindas coloca todos sob suspeita. Ninguém ali é inocente; só está bem-vestido.',
+      cast: ['Ben Hardy', 'Alexa Demie', 'Sabrina Carpenter', 'Manu Rios'],
+      quotes: ['Aqui ninguém pergunta quanto custa. Pergunta quem paga.', 'Um segredo dura até a próxima festa.', 'Ela não morreu na piscina. Foi levada até lá.'],
+      episodes: [
+        ['Boas-vindas', 'A festa de abertura termina com sirenes e uma vaga a menos na turma.'],
+        ['Uniforme', 'Todos parecem iguais de gravata. Ninguém é.'],
+        ['Festa privada', 'Um convite anônimo leva os novatos a uma casa sem endereço.'],
+        ['Álibi', 'Três versões da mesma noite, e nenhuma bate.'],
+        ['Exposto', 'Um vídeo vaza no grupo da escola e derruba a primeira máscara.'],
+        ['Formatura', 'A verdade sobe ao palco antes do diploma.'],
+      ],
+      art: { motif: 'school', c: ['#03070f', '#0b1f33', '#ff3d6e'] },
+    },
   ];
 
   const SOON = [
@@ -241,25 +295,37 @@ window.PV_DATA = (() => {
     { id: 'hungergames', title: 'Hunger Games: Snow Lands on Top', logo: ['Hunger Games', 'Snow Lands on Top', ''], type: 'movie', date: '2027-03-26', universe: 'originais', genres: ['Ficção científica', 'Drama'],
       blurb: 'Antes de ser presidente, ele era um garoto faminto num império em ruínas. A história de como Coriolanus Snow aprendeu que, em Panem, a neve sempre cai por cima.',
       art: { motif: 'arena', c: ['#0c0d12', '#2a2e3a', '#f3f1ea'] } },
-    { id: 'dnd', title: 'Dungeons & Dragons', logo: ['', 'Dungeons', '& Dragons'], type: 'movie', date: '2027-05-07', universe: 'originais', genres: ['Fantasia', 'Aventura', 'Comédia'],
-      blurb: 'Role os dados: um grupo improvável de aventureiros, um mapa errado e um dragão que não esqueceu quem o acordou.',
-      art: { motif: 'dice', c: ['#0f0615', '#3a1450', '#c084fc'] } },
-    { id: 'supernatural', title: 'Supernatural', logo: ['', 'Supernatural', ''], type: 'series', date: '2027-06-18', universe: 'terror', genres: ['Sobrenatural', 'Drama', 'Ação'],
-      blurb: 'Dois irmãos, um carro antigo e a estrada que leva a tudo aquilo que a humanidade jurou ser lenda.',
-      art: { motif: 'road', c: ['#090706', '#2b1d11', '#f2a33a'] } },
+    { id: 'dnd', title: 'Dungeons & Dragons', logo: ['', 'Dungeons', '& Dragons'], type: 'movie', date: '2027-05-07', universe: 'originais', genres: ['Fantasia sombria', 'Ação', 'Suspense'],
+      blurb: 'Depois de um tremor que ninguém consegue explicar, criaturas que só existiam em bestiários medievais começam a surgir sob uma metrópole moderna. Há algo enorme dormindo nos túneis do metrô, e uma paramédica de plantão percebe que é a única capaz de enxergar os monstros antes que eles ataquem. Uma releitura adulta e sombria das criaturas clássicas: sem dados, sem regras e sem segunda chance.',
+      art: { motif: 'city', c: ['#04060a', '#151b26', '#ff7a2f'] } },
+    { id: 'supernatural', title: 'Supernatural', logo: ['', 'Supernatural', ''], type: 'series', date: '2027-06-18', universe: 'terror', genres: ['Sobrenatural', 'Romance', 'Drama'],
+      blurb: 'Em Hollow Creek, uma cidade pequena cercada por floresta, ninguém sai depois que a névoa baixa. Quando dois irmãos vampiros voltam depois de um século para disputar o coração da mesma garota, o pacto que mantinha vampiros, lobisomens e bruxas longe uns dos outros começa a ruir. Amor, sangue e lua cheia: nem tudo que morre fica enterrado.',
+      art: { motif: 'moonwood', c: ['#05070a', '#16202a', '#d8323f'] } },
     { id: 'godsmonsters', title: 'Gods & Monsters', logo: ['Crimson Circle', 'Gods', '& Monsters'], type: 'series', date: '2027-08-13', universe: 'terror', genres: ['Fantasia sombria', 'Magia', 'Sobrenatural'],
       blurb: 'Raina Elson passou a vida escondendo o nome que as bruxas só pronunciam em voz baixa: Circe. Agora ela vai atrás do Coven Carmesim, o círculo que a marcou com sangue, e não pretende deixar nada de pé. O que começa como acerto de contas desperta uma magia antiga demais para ser contida, e a catástrofe que vem a seguir não tem precedentes.',
       art: { motif: 'sigil', c: ['#0b0210', '#34092a', '#e0306a'] } },
   ];
 
-  const UNIVERSES = [
-    { id: 'halfblood', name: 'Half-Blood', line: 'Semideuses, profecias e o acampamento', art: { motif: 'olympus', variant: 'camp', c: ['#04162b', '#0d3a5c', '#ff8a2a'] } },
-    { id: 'westeros', name: 'Westeros', line: 'Coroas, juramentos e traições', art: { motif: 'crown', c: ['#09090c', '#2a2930', '#c9a45c'] } },
-    { id: 'higgins', name: 'Higgins Haven', line: 'O lago lembra de tudo', art: { motif: 'lake', variant: 'night', c: ['#03080c', '#122429', '#c3262f'] } },
-    { id: 'terror', name: 'Para não dormir', line: 'Terror, slashers e o sobrenatural', art: { motif: 'sigil', c: ['#110209', '#3d0817', '#ff3355'] } },
-    { id: 'runeterra', name: 'Runeterra', line: 'A dinastia de Noxus', art: { motif: 'noxus', c: ['#0c0305', '#390a10', '#e2452f'] } },
-    { id: 'originais', name: 'Originais', line: 'Só no Prepperverse', art: { motif: 'deco', c: ['#0d1c17', '#1b392e', '#e7c77a'] } },
+  const STUDIOS = [
+    { id: 'kendall', name: 'Kendall Studios', line: 'Terror, lendas e o sobrenatural', art: { motif: 'studio', variant: 'kendall', c: ['#0a0805', '#2b2112', '#e6bb5e'] } },
+    { id: 'meliplus', name: 'Meli+', line: 'Prestígio, fantasia e suspense', art: { motif: 'studio', variant: 'meli', c: ['#110410', '#3a0c33', '#ff6fb1'] } },
+    { id: 'excalibur', name: 'Excalibur', line: 'Mundos épicos e grandes aventuras', art: { motif: 'studio', variant: 'excalibur', c: ['#040a14', '#11243d', '#9cc9ff'] } },
+    { id: 'pamazon', name: 'Pamazon', line: 'Apostas altas e jogos perigosos', art: { motif: 'studio', variant: 'pamazon', c: ['#03100b', '#0e3323', '#ffb24d'] } },
+    { id: 'a25', name: 'A25', line: 'Cinema de autor e distopias', art: { motif: 'studio', variant: 'a25', c: ['#060606', '#171717', '#f3efe6'] } },
+    { id: 'partners', name: 'Parcerias', line: 'Coproduções e independentes', art: { motif: 'studio', variant: 'partners', c: ['#05070d', '#1a1d2b', '#d9dde8'] } },
   ];
+
+  // a que estúdio cada título pertence (Cursed Fate é uma coprodução Pamazon + A25)
+  const STUDIO_OF = {
+    hh: ['kendall'], hhwinter: ['kendall'], supernatural: ['kendall'],
+    possession: ['meliplus'], melody: ['meliplus'], got5: ['meliplus'], targaryen: ['meliplus'], melicut: ['meliplus'], scream: ['meliplus'], scream2: ['meliplus'],
+    chb: ['excalibur'], chb2: ['excalibur'], chbxmas: ['excalibur'], hotel: ['excalibur'], odessa: ['excalibur'], dnd: ['excalibur'], ahs: ['excalibur'],
+    cassino: ['pamazon'], runeterra: ['pamazon'], cursedfate: ['pamazon', 'a25'],
+    exit51: ['a25'], hungergames: ['a25'],
+  };
+
+  [...TITLES, ...SOON].forEach(t => { t.studios = STUDIO_OF[t.id] || []; });
+  SOON.find(t => t.id === 'godsmonsters').negotiating = true;
 
   // episódios ficam com duração e o número para o player
   TITLES.filter(t => t.type === 'series').forEach(t => {
@@ -269,5 +335,5 @@ window.PV_DATA = (() => {
   const TOP10 = ['chb2', 'possession', 'hh', 'got5', 'crimson', 'melody', 'odessa', 'scream', 'chb', 'cassino'];
   const HERO = ['chb2', 'crimson', 'possession', 'got5', 'odessa'];
 
-  return { TITLES, SOON, UNIVERSES, TOP10, HERO, RATING };
+  return { TITLES, SOON, STUDIOS, TOP10, HERO, RATING };
 })();

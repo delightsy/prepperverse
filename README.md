@@ -16,7 +16,7 @@ Atalhos: `#perfis` pula a intro; `#catalogo` abre direto no catálogo com o prim
 1. **Intro "Prepperverse Original"**: linha de luz, letreiro saindo do desfoque, "ORIGINAL", brilho que atravessa as letras e um flash ao final. Pode ser pulada com o botão, Enter, Espaço ou Esc.
 2. **Quem está assistindo?**: perfis com cor própria; o fundo (estrelas, aurora e spotlight) assume a cor do perfil em foco.
 3. **Boas-vindas** depois de escolher um perfil.
-4. **Catálogo**: destaque rotativo (Camp Half Blood II como lançamento), fileiras, Top 10, universos,
+4. **Catálogo**: destaque rotativo (Camp Half Blood II como lançamento), fileiras, Top 10, estúdios (Kendall Studios, Meli+, Excalibur, Pamazon, A25 e Parcerias),
    Filmes, Séries, Em breve (com lembretes), Minha lista, busca (`/`), detalhes com episódios e extras,
    e um player simulado com legendas, avançar/voltar e próximo episódio.
 

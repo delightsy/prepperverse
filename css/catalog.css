@@ -971,3 +971,59 @@ body.on-catalog .vignette { opacity: .6; }
 }
 @keyframes riseInLite { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes catInLite { from { opacity: 0; } }
+
+/* ---------------- estúdios, parcerias e homenagem ---------------- */
+.badge--partner {
+  color: #0b0f18;
+  background: linear-gradient(100deg, #d9dee9 0%, #ffffff 45%, #b9c1d1 100%);
+  box-shadow: 0 0 14px -4px rgba(220, 228, 245, .7);
+}
+.studiochip {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: color-mix(in srgb, var(--k, #d9dde8) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k, #d9dde8) 55%, transparent);
+  transition: background .25s, transform .25s;
+}
+.studiochip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--k, #d9dde8); box-shadow: 0 0 8px var(--k, #d9dde8); }
+button.studiochip:hover { background: color-mix(in srgb, var(--k, #d9dde8) 28%, transparent); transform: translateY(-1px); }
+.studiochip--tbd { --k: #8b93a7; font-style: italic; font-weight: 500; }
+
+/* homenagem: Michelle Trachtenberg */
+.castchip--memoriam {
+  position: relative; height: auto; padding: 7px 14px 7px 12px;
+  display: inline-grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left;
+  color: #f4efff;
+  background: linear-gradient(120deg, rgba(120, 100, 190, .22), rgba(240, 228, 255, .1) 50%, rgba(120, 100, 190, .22));
+  background-size: 220% 100%;
+  box-shadow: inset 0 0 0 1px rgba(214, 200, 255, .55), 0 0 22px -6px rgba(190, 170, 255, .75);
+  animation: memoriamGlow 6s ease-in-out infinite;
+}
+.castchip--memoriam small { grid-column: 2; font-size: 10.5px; letter-spacing: .08em; color: rgba(225, 214, 255, .75); }
+.castchip__star { grid-row: span 2; font-size: 15px; color: #e9e0ff; text-shadow: 0 0 10px #c7b6ff; animation: memoriamStar 3.2s ease-in-out infinite; }
+.castchip--memoriam:hover { background-color: transparent; box-shadow: inset 0 0 0 1px #e4dbff, 0 0 30px -4px rgba(200, 182, 255, .9); }
+@keyframes memoriamGlow { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+@keyframes memoriamStar { 0%, 100% { opacity: .65; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
+
+.tribute {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+  font-size: 13.5px; color: rgba(232, 225, 250, .9);
+  background: linear-gradient(90deg, rgba(150, 130, 220, .14), transparent);
+  box-shadow: inset 2px 0 0 rgba(214, 200, 255, .7);
+}
+.tribute b { color: #fff; font-weight: 600; }
+.tribute em { font-style: normal; color: rgba(214, 200, 255, .8); margin-left: 2px; }
+.tribute__candle { position: relative; flex: none; width: 10px; height: 24px; margin-top: 8px; border-radius: 2px; background: #efe7d8; }
+.tribute__candle i { position: absolute; left: 50%; bottom: 100%; width: 8px; height: 13px; margin-left: -4px; border-radius: 50% 50% 45% 45%; background: radial-gradient(circle at 50% 70%, #fff6d8, #ffc35a 60%, transparent 70%); box-shadow: 0 0 14px 4px rgba(255, 190, 90, .35); transform-origin: 50% 100%; animation: candle 2.4s ease-in-out infinite alternate; }
+@keyframes candle { from { transform: scaleY(.9) rotate(-3deg); } to { transform: scaleY(1.08) rotate(3deg); } }
+
+/* episódios ainda não liberados */
+.ep--locked { opacity: .5; cursor: not-allowed; }
+.ep--locked:hover { background: none; }
+.ep--locked .ep__thumb { display: grid; place-items: center; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 8px, transparent 8px 16px), #0c1322; box-shadow: inset 0 0 0 1px var(--line); }
+.ep__lock svg { width: 22px; height: 22px; color: var(--muted); }
+
+.uni--a25 .uni__name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(20px, 1.7vw, 26px); letter-spacing: .08em; font-weight: 400; }
+.uni--kendall .uni__name, .uni--excalibur .uni__name { font-family: 'Cinzel', serif; }
+.uni--partners .uni__name { letter-spacing: .04em; }

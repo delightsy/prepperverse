@@ -43,6 +43,7 @@
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     down: '<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -114,8 +115,22 @@
     return `<span>${parts.join('</span><i></i><span>')}</span><i></i>${ratingChip(t.rating)}`;
   };
 
+  const STUDIO = Object.fromEntries(D.STUDIOS.map(x => [x.id, x]));
+  const partnerBadge = (t) => t.partner ? `<span class="badge badge--partner">Parceria ${esc(t.partner)}</span>` : '';
+  // linha "de quem é": estúdios (clicáveis), parceria ou negociação
+  function studioChips(t) {
+    if (t.studios && t.studios.length) return t.studios.map(sid => `<button class="studiochip" data-act="uni" data-uni="${sid}" style="--k:${STUDIO[sid].art.c[2]}">${esc(STUDIO[sid].name)}</button>`).join('');
+    if (t.partner) return `<button class="studiochip studiochip--partner" data-act="uni" data-uni="partners">Independente · parceria com ${esc(t.partner)}</button>`;
+    if (t.negotiating) return '<span class="studiochip studiochip--tbd">Em negociação</span>';
+    return '';
+  }
+  const studioText = (t) => t.studios && t.studios.length ? t.studios.map(sid => STUDIO[sid].name).join(' + ')
+    : t.partner ? `Independente, em parceria com ${t.partner}` : t.negotiating ? 'Ainda sem estúdio: em negociação' : '';
+  const inStudio = (t, sid) => sid === 'partners' ? !!(t.partner || t.negotiating) : (t.studios || []).includes(sid);
+
   function badges(t) {
     let b = '';
+    b += partnerBadge(t);
     if (t.isNew) b += '<span class="badge badge--new">Novo</span>';
     if (t.leaving) b += `<span class="badge badge--leaving">Sai ${daysUntil(t.leaving) <= 30 ? `em ${daysUntil(t.leaving)} dias` : 'em breve'}</span>`;
     if (t.soon) b += `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>`;
@@ -252,7 +267,7 @@
     const listOn = inList(t.id);
     return `
       <div class="hero__badges">
-        ${t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}
+        ${t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${partnerBadge(t)}
         ${t.isNew ? '<span class="badge badge--new">Novo</span><span class="badge badge--plain">Lançamento</span>' : ''}
         ${!t.isNew && t.type === 'series' ? '<span class="badge badge--plain">Série</span>' : ''}
       </div>
@@ -281,15 +296,16 @@
     const picks = [...D.TITLES].sort((a, b) => (hash(a.id + h) % 97) - (hash(b.id + h) % 97)).slice(0, 8);
     const rowsHTML = [
       continueIds.length ? row(`Continuar assistindo como ${profile.name}`, continueIds.map(id => card(BY[id], { progress: true, remove: true })).join(''), { cls: 'row--continue' }) : '',
-      row('Lançamentos e novidades', ['chb2', 'melicut', 'odessa', 'hotel', 'runeterra', 'exit51'].map(id => card(BY[id])).join('')),
-      `<section class="row reveal row--uni"><header class="row__head"><h2>Universos</h2><span class="row__sub">Mergulhe em uma franquia</span></header>
-        <div class="unis">${D.UNIVERSES.map((u, i) => `<button class="uni" data-act="uni" data-uni="${u.id}" style="--k:${u.art.c[2]};--i:${i}">${art({ art: u.art, id: 'u' + u.id })}<span class="uni__name">${esc(u.name)}</span><span class="uni__line">${esc(u.line)}</span></button>`).join('')}</div></section>`,
+      row('Lançamentos e novidades', ['chb2', 'cursedfate', 'ahs', 'elite', 'melicut', 'odessa', 'hotel', 'runeterra', 'exit51'].map(id => card(BY[id])).join('')),
+      `<section class="row reveal row--uni"><header class="row__head"><h2>Estúdios</h2><span class="row__sub">As casas por trás das histórias</span></header>
+        <div class="unis">${D.STUDIOS.map((u, i) => `<button class="uni uni--${u.id}" data-act="uni" data-uni="${u.id}" style="--k:${u.art.c[2]};--i:${i}">${art({ art: u.art, id: 'u' + u.id })}<span class="uni__name">${esc(u.name)}</span><span class="uni__line">${ALL.filter(t => inStudio(t, u.id)).length} títulos · ${esc(u.line)}</span></button>`).join('')}</div></section>`,
       row('Top 10 hoje no Prepperverse', D.TOP10.map((id, i) => `<article class="top" data-id="${id}" tabindex="0" style="--k:${BY[id].art.c[2]};--i:${i}"><span class="top__n">${i + 1}</span><div class="top__poster">${art(BY[id])}<div class="card__logo">${A.logo(BY[id])}</div></div></article>`).join(''), { cls: 'row--top' }),
       row(`Escolhas para ${profile.name}`, picks.map(t => card(t)).join(''), { sub: 'Com base no que você assiste' }),
       row('Filmes', movies.map(t => card(t)).join('')),
       row('Séries', series.map(t => card(t)).join('')),
-      row('Franquia Half-Blood', ['chb', 'chb2', 'melicut', 'chbxmas', 'godsmonsters'].map(id => card(BY[id])).join(''), { sub: 'Do primeiro verão ao inverno no Olimpo' }),
-      row('Para não dormir', ['hh', 'possession', 'scream', 'melody', 'crimson', 'scream2'].map(id => card(BY[id])).join('')),
+      row('Franquia Half-Blood', ['chb', 'chb2', 'melicut', 'chbxmas'].map(id => card(BY[id])).join(''), { sub: 'Do primeiro verão ao inverno no Olimpo' }),
+      row('Para não dormir', ['cursedfate', 'hh', 'ahs', 'possession', 'scream', 'melody', 'crimson', 'scream2'].map(id => card(BY[id])).join('')),
+      row('Parcerias Prepperverse', ['crimson', 'elite', 'godsmonsters'].map(id => card(BY[id])).join(''), { sub: 'Coproduções e independentes que chegam primeiro aqui' }),
       row('Em breve', D.SOON.map(s => card(BY[s.id])).join(''), { cls: 'row--soon', sub: 'Ative o lembrete e avisamos você' }),
     ].join('');
 
@@ -389,12 +405,11 @@
   }
 
   function renderUniverse(uid) {
-    const u = D.UNIVERSES.find(x => x.id === uid);
-    const list = ALL.filter(t => t.universe === uid || (uid === 'terror' && t.genres.includes('Terror')));
-    const uniq = list.filter((t, i) => list.indexOf(t) === i);
+    const u = STUDIO[uid] || D.STUDIOS[0];
+    const uniq = ALL.filter(t => inStudio(t, u.id));
     mainEl.innerHTML = `
       <section class="ubanner" style="--k:${u.art.c[2]}">${art({ art: u.art, id: 'ub' + uid }, true)}<div class="ubanner__shade"></div>
-        <div class="ubanner__txt"><p class="ubanner__kick">Universo</p><h1>${esc(u.name)}</h1><p>${esc(u.line)} · ${uniq.length} títulos</p></div></section>
+        <div class="ubanner__txt"><p class="ubanner__kick">${u.id === 'partners' ? 'Coproduções' : 'Estúdio'}</p><h1>${esc(u.name)}</h1><p>${esc(u.line)} · ${uniq.length} títulos</p></div></section>
       <section class="page page--tight"><div class="grid">${uniq.map((t, i) => `<div class="grid__cell reveal" style="--i:${i}">${card(t, { progress: true })}</div>`).join('')}</div></section>`;
   }
 
@@ -507,7 +522,7 @@
       case 'forget': forget(id); break;
       case 'info': openModal(id, holder); break;
       case 'hero': showHero(+btn.dataset.i); startHero(); break;
-      case 'uni': setView('uni:' + btn.dataset.uni); break;
+      case 'uni': if (!modal.hidden) closeModal(); setView('uni:' + btn.dataset.uni); break;
       case 'scroll': {
         const tr = $('.row__track', btn.closest('.row'));
         tr.scrollBy({ left: +btn.dataset.dir * tr.clientWidth * 0.85, behavior: 'smooth' });
@@ -613,7 +628,7 @@
         <button class="cmodal__close" data-act="close-modal" aria-label="Fechar">${ICON.close}</button>
         <header class="cmodal__hero">${art(t, true)}<div class="cmodal__shade"></div>
           <div class="cmodal__head">
-            <div class="hero__badges">${t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${t.isNew ? '<span class="badge badge--new">Novo</span>' : ''}${t.soon ? `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>` : ''}${t.leaving ? `<span class="badge badge--leaving">Sai em ${daysUntil(t.leaving)} dias</span>` : ''}</div>
+            <div class="hero__badges">${t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${partnerBadge(t)}${t.isNew ? '<span class="badge badge--new">Novo</span>' : ''}${t.soon ? `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>` : ''}${t.leaving ? `<span class="badge badge--leaving">Sai em ${daysUntil(t.leaving)} dias</span>` : ''}</div>
             ${A.logo(t, 'tlogo--modal')}
             <div class="hero__actions">
               ${t.soon
@@ -631,9 +646,16 @@
               <div class="hero__meta">${t.soon ? `<span>${esc(fmtDate(t.date))}</span><i></i><span>${t.type === 'series' ? 'Série' : 'Filme'}</span>` : metaLine(t)}<i></i><span>${esc(t.genres.join(', '))}</span></div>
               ${t.tagline ? `<p class="cmodal__tag">${esc(t.tagline)}</p>` : ''}
               <p class="cmodal__syn">${esc(t.synopsis || t.blurb)}</p>
+              ${t.memoriam ? Object.entries(t.memoriam).map(([n, y]) => `<p class="tribute"><span class="tribute__candle" aria-hidden="true"><i></i></span><span>Em memória de <b>${esc(n)}</b> <em>${esc(y)}</em>. Obrigado por cada história.</span></p>`).join('') : ''}
             </div>
             <aside class="cmodal__aside">
-              ${t.cast ? `<p class="lbl">Elenco</p><div class="castchips">${t.cast.map(n => `<button class="castchip" data-act="cast" data-q="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+              ${studioChips(t) ? `<p class="lbl">${t.studios && t.studios.length > 1 ? 'Estúdios' : 'Estúdio'}</p><div class="castchips">${studioChips(t)}</div>` : ''}
+              ${t.cast ? `<p class="lbl">Elenco</p><div class="castchips">${t.cast.map(n => {
+                const rip = t.memoriam && t.memoriam[n];
+                return rip
+                  ? `<button class="castchip castchip--memoriam" data-act="cast" data-q="${esc(n)}" title="Em memória de ${esc(n)} (${esc(rip)})"><span class="castchip__star" aria-hidden="true">✦</span>${esc(n)}<small>Em memória · ${esc(rip)}</small></button>`
+                  : `<button class="castchip" data-act="cast" data-q="${esc(n)}">${esc(n)}</button>`;
+              }).join('')}</div>` : ''}
               ${t.rating ? `<p class="lbl">Classificação</p><p class="rate">${ratingChip(t.rating)} ${esc(t.ratingWhy)}</p>` : ''}
             </aside>
           </div>
@@ -667,16 +689,24 @@
     let html = '';
     if (tab === 'eps') {
       const p = prog(id);
-      html = `<div class="eps"><div class="eps__head"><span>Temporada 1</span><span>${t.episodes.length} episódios</span></div>${t.episodes.map(ep => {
+      html = `<div class="eps"><div class="eps__head"><span>Temporada 1</span><span>${t.locked ? `${t.episodes.length + t.locked} episódios · ${t.episodes.length} disponível` : `${t.episodes.length} episódios`}</span></div>${t.episodes.map(ep => {
         const cur = p && p.e === ep.n, done = p && p.e > ep.n;
         return `<button class="ep ${cur ? 'is-cur' : ''}" data-act="ep" data-ep="${ep.n}">
           <span class="ep__n">${ep.n}</span>
           <span class="ep__thumb">${art({ art: { ...t.art, variant: t.art.variant }, id: t.id + ep.n })}<span class="ep__play">${ICON.play}</span>${cur || done ? `<span class="ep__bar"><span style="width:${done ? 100 : Math.round(p.p * 100)}%"></span></span>` : ''}</span>
           <span class="ep__txt"><b>${esc(ep.name)}</b><span>${esc(ep.line)}</span></span>
           <span class="ep__dur">${ep.runtime} min</span></button>`;
+      }).join('')}${Array.from({ length: t.locked || 0 }, (_, i) => {
+        const n = t.episodes.length + i + 1;
+        return `<div class="ep ep--locked" aria-disabled="true">
+          <span class="ep__n">${n}</span>
+          <span class="ep__thumb"><span class="ep__lock">${ICON.lock}</span></span>
+          <span class="ep__txt"><b>Episódio ${n}</b><span>Indisponível no momento.</span></span>
+          <span class="ep__dur">—</span></div>`;
       }).join('')}</div>`;
     } else if (tab === 'more') {
-      const same = ALL.filter(x => x.id !== id && (x.universe === t.universe || x.genres.some(g => t.genres.includes(g)))).slice(0, 6);
+      const shares = (x) => (t.studios || []).some(sid => (x.studios || []).includes(sid)) || (t.partner && x.partner);
+      const same = [...ALL.filter(x => x.id !== id && shares(x)), ...ALL.filter(x => x.id !== id && !shares(x) && x.genres.some(g => t.genres.includes(g)))].slice(0, 6);
       html = `<div class="grid grid--modal">${same.map(x => card(x)).join('')}</div>`;
     } else if (tab === 'extras') {
       const ex = [['Trailer oficial', '2 min'], ['Por trás das câmeras', '14 min'], [t.type === 'series' ? 'Recapitulando a temporada' : 'Cena estendida', '6 min']];
@@ -685,7 +715,8 @@
       html = `<dl class="details">
         <div><dt>Título</dt><dd>${esc(t.title)}</dd></div>
         <div><dt>Gêneros</dt><dd>${esc(t.genres.join(', '))}</dd></div>
-        ${t.cast ? `<div><dt>Elenco</dt><dd>${esc(t.cast.join(', '))}</dd></div>` : ''}
+        ${studioText(t) ? `<div><dt>${t.studios && t.studios.length > 1 ? 'Estúdios' : 'Estúdio'}</dt><dd>${esc(studioText(t))}</dd></div>` : ''}
+        ${t.cast ? `<div><dt>Elenco</dt><dd>${esc(t.cast.map(n => t.memoriam && t.memoriam[n] ? `${n} (em memória)` : n).join(', '))}</dd></div>` : ''}
         ${t.year ? `<div><dt>Lançamento</dt><dd>${t.year}</dd></div>` : `<div><dt>Estreia</dt><dd>${esc(fmtDate(t.date))}</dd></div>`}
         <div><dt>Áudio</dt><dd>Português (Brasil) · Inglês [Original] · Espanhol · Dolby Atmos</dd></div>
         <div><dt>Legendas</dt><dd>Português · Inglês · Espanhol · Português (descritiva)</dd></div>

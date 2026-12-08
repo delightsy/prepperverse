@@ -387,6 +387,186 @@ window.PV_ART = (() => {
     return s;
   };
 
+  // AHS Witchcraft: a mansão de Robichaux, lua crescente, velas flutuando e o triângulo da Suprema
+  M.witch = (c, R, id) => {
+    const [, , k] = c;
+    let s = '';
+    for (let i = 0; i < 70; i++) s += `<circle cx="${n1(R() * 1600)}" cy="${n1(R() * 520)}" r="${n1(R() * 1.6)}" fill="#fff" opacity="${n1(0.15 + R() * 0.5)}"/>`;
+    s += `<circle cx="1340" cy="150" r="200" fill="url(#${id}-moon)"/>`;
+    s += `<path d="M1340 82 A68 68 0 1 0 1340 218 A86 86 0 0 1 1340 82 Z" fill="#efe9ff" opacity=".9"/>`;
+    // triângulo da Suprema
+    const T = (r) => [-90, 30, 150].map(a => `${n1(CX + Math.cos(a * Math.PI / 180) * r)},${n1(250 + Math.sin(a * Math.PI / 180) * r)}`).join(' ');
+    s += `<circle cx="${CX}" cy="250" r="190" fill="url(#${id}-glow)"/>`;
+    s += `<g class="a-spin" style="--t:80s"><polygon points="${T(120)}" fill="none" stroke="${k}" stroke-width="2.5" opacity=".75"/><circle cx="${CX}" cy="250" r="120" fill="none" stroke="${k}" stroke-width="1.2" opacity=".45"/></g>`;
+    s += `<g class="a-spin a-rev" style="--t:60s"><polygon points="${T(60)}" fill="none" stroke="${k}" stroke-width="1.6" opacity=".6"/></g>`;
+    s += `<circle class="a-breathe" style="--t:4s" cx="${CX}" cy="250" r="16" fill="${k}" filter="url(#${id}-g)"/><circle cx="${CX}" cy="250" r="6" fill="#fff"/>`;
+    // mansão com colunas
+    let house = `<polygon points="560,520 1020,400 1480,520" /><rect x="600" y="518" width="840" height="400"/>`;
+    house += `<rect x="440" y="600" width="180" height="320"/><rect x="1420" y="600" width="180" height="320"/>`;
+    s += `<g fill="#06050b">${house}</g>`;
+    let cols = '';
+    for (let i = 0; i < 8; i++) cols += `<rect x="${640 + i * 110}" y="540" width="14" height="380" fill="${k}" opacity=".13"/>`;
+    s += cols + `<line x1="600" y1="660" x2="1440" y2="660" stroke="${k}" stroke-width="3" opacity=".18"/>`;
+    for (let i = 0; i < 7; i++) {
+      const x = 670 + i * 110, lit = R() > 0.35;
+      s += `<rect ${lit ? `class="a-flicker" style="--t:${n1(3 + R() * 4)}s"` : ''} x="${x}" y="${R() > 0.5 ? 580 : 700}" width="34" height="56" rx="17" fill="${lit ? '#ffcf86' : '#15111f'}" opacity="${lit ? 0.85 : 1}"/>`;
+    }
+    // velas flutuando
+    for (let i = 0; i < 9; i++) {
+      const x = n1(120 + R() * 1360), y = n1(140 + R() * 300), h = n1(26 + R() * 22);
+      s += `<g class="a-bob" style="--t:${n1(4 + R() * 4)}s;--d:${n1(-R() * 4)}s"><rect x="${x - 6}" y="${y}" width="12" height="${h}" rx="2" fill="#efe6d6" opacity=".9"/><ellipse class="a-flame" style="--t:${n1(0.8 + R())}s" cx="${x}" cy="${y - 9}" rx="5" ry="10" fill="#ffd27a"/><circle cx="${x}" cy="${y - 8}" r="16" fill="#ffb347" opacity=".18"/></g>`;
+    }
+    s += `<g class="a-drift" style="--t:36s">${[0, 1, 2].map(i => `<ellipse cx="${300 + i * 520}" cy="${840 + (i % 2) * 20}" rx="520" ry="60" fill="${k}" opacity=".1" filter="url(#${id}-b)"/>`).join('')}</g>`;
+    s += particles(R, 22, 'ember', k, { y0: 300, y1: 900 });
+    return s;
+  };
+
+  // Cursed Fate: três arcanos em leque (A Morte, A Torre, O Diabo), o do meio com um olho que pisca
+  M.tarot = (c, R, id) => {
+    const [, , k] = c;
+    let s = '';
+    for (let i = 0; i < 50; i++) s += `<circle cx="${n1(R() * 1600)}" cy="${n1(R() * 900)}" r="${n1(R() * 1.6)}" fill="${k}" opacity="${n1(R() * 0.5)}"/>`;
+    s += `<circle cx="${CX}" cy="${CY}" r="420" fill="url(#${id}-glow)"/>`;
+    const W = 230, H = 380, X = CX - W / 2, Y = CY - H / 2 - 10;
+    const card = (num, name, glyph, extra = '') => `
+      <rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="16" fill="#0f0a16" stroke="${k}" stroke-width="3"/>
+      <rect x="${X + 14}" y="${Y + 14}" width="${W - 28}" height="${H - 28}" rx="9" fill="none" stroke="${k}" stroke-width="1.2" opacity=".6"/>
+      <text x="${CX}" y="${Y + 56}" text-anchor="middle" font-family="'Cinzel', serif" font-weight="700" font-size="30" fill="${k}">${num}</text>
+      ${glyph}${extra}
+      <text x="${CX}" y="${Y + H - 32}" text-anchor="middle" font-family="'Cinzel', serif" font-size="17" letter-spacing="4" fill="${k}">${name}</text>`;
+    const death = `<path d="M${CX - 50} ${CY - 40} A60 60 0 1 1 ${CX + 40} ${CY + 30} A44 44 0 1 0 ${CX - 50} ${CY - 40} Z" fill="${k}" opacity=".8"/><line x1="${CX + 30}" y1="${CY - 70}" x2="${CX - 20}" y2="${CY + 90}" stroke="${k}" stroke-width="5"/>`;
+    const devil = `<path d="M${CX - 60} ${CY - 70} Q ${CX - 50} ${CY - 10} ${CX - 12} ${CY} M${CX + 60} ${CY - 70} Q ${CX + 50} ${CY - 10} ${CX + 12} ${CY}" fill="none" stroke="${k}" stroke-width="7" stroke-linecap="round"/><circle cx="${CX}" cy="${CY + 34}" r="34" fill="none" stroke="${k}" stroke-width="4"/>`;
+    const tower = `<path d="M${CX - 34} ${CY + 100} V${CY - 40} H${CX + 34} V${CY + 100} Z" fill="${k}" opacity=".25" stroke="${k}" stroke-width="3"/><path d="M${CX - 44} ${CY - 40} L${CX - 30} ${CY - 70} L${CX - 10} ${CY - 50} L${CX + 10} ${CY - 74} L${CX + 30} ${CY - 50} L${CX + 46} ${CY - 66} L${CX + 44} ${CY - 40} Z" fill="${k}"/><path d="M${CX + 120} ${CY - 150} L${CX + 50} ${CY - 70} L${CX + 76} ${CY - 66} L${CX + 20} ${CY - 6}" fill="none" stroke="#fff3d6" stroke-width="4"/>`;
+    const eye = `<g class="a-blink" style="--t:6s;transform-origin:${CX}px ${CY + 30}px"><ellipse cx="${CX}" cy="${CY + 30}" rx="40" ry="18" fill="#f3e9d2"/><circle cx="${CX}" cy="${CY + 30}" r="12" fill="#9a1830"/><circle cx="${CX}" cy="${CY + 30}" r="5" fill="#0b0508"/></g>`;
+    const cracks = `<path d="M${X + 30} ${Y + 90} l40 60 l-18 40 l50 70 M${X + W - 20} ${Y + 120} l-46 50 l20 46" fill="none" stroke="#c22a45" stroke-width="2.2" opacity=".85"/>`;
+    const pivot = `transform-origin:${CX}px ${Y + H + 140}px`;
+    s += `<g style="${pivot};transform:rotate(-17deg)"><g class="a-sway" style="--t:7s;${pivot}">${card('XIII', 'A MORTE', death)}</g></g>`;
+    s += `<g style="${pivot};transform:rotate(17deg)"><g class="a-sway" style="--t:8s;${pivot}">${card('XV', 'O DIABO', devil)}</g></g>`;
+    s += `<rect x="${X - 30}" y="${Y - 30}" width="${W + 60}" height="${H + 60}" rx="26" fill="${k}" opacity=".18" filter="url(#${id}-g)"/>`;
+    s += card('XVI', 'A TORRE', tower, eye + cracks);
+    // velas
+    for (const [x, h] of [[300, 120], [380, 80], [1700 - 300, 110]]) {
+      s += `<rect x="${x - 14}" y="${900 - h - 40}" width="28" height="${h + 40}" rx="4" fill="#e9dfcc" opacity=".85"/><ellipse class="a-flame" style="--t:1.1s" cx="${x}" cy="${900 - h - 58}" rx="9" ry="20" fill="#ffcd6b"/><circle cx="${x}" cy="${900 - h - 56}" r="60" fill="#ffad42" opacity=".12"/>`;
+    }
+    s += particles(R, 24, 'ember', k);
+    return s;
+  };
+
+  // Elite: colégio de vidro, piscina iluminada em neon, reflexos e um brasão aceso
+  M.school = (c, R, id) => {
+    const [, , k] = c;
+    let s = '';
+    s += `<rect x="560" y="120" width="1000" height="420" fill="#050b16"/>`;
+    let grid = '';
+    for (let x = 580; x < 1560; x += 70) grid += `<line x1="${x}" y1="130" x2="${x}" y2="540"/>`;
+    for (let y = 150; y < 540; y += 60) grid += `<line x1="560" y1="${y}" x2="1560" y2="${y}"/>`;
+    s += `<g stroke="#8fd0ff" stroke-width="1" opacity=".18">${grid}</g>`;
+    for (let i = 0; i < 14; i++) {
+      const x = 580 + Math.floor(R() * 14) * 70, y = 150 + Math.floor(R() * 6) * 60;
+      s += `<rect ${R() > 0.7 ? `class="a-flicker" style="--t:${n1(4 + R() * 4)}s"` : ''} x="${x + 4}" y="${y + 4}" width="62" height="52" fill="${R() > 0.75 ? k : '#bfe3ff'}" opacity="${n1(0.12 + R() * 0.25)}"/>`;
+    }
+    // brasão em neon
+    const shield = `M${CX} 200 L${CX + 90} 230 V320 Q${CX + 90} 400 ${CX} 440 Q${CX - 90} 400 ${CX - 90} 320 V230 Z`;
+    s += `<path d="${shield}" fill="none" stroke="${k}" stroke-width="8" opacity=".55" filter="url(#${id}-g)"/><path class="a-flicker" style="--t:6s" d="${shield}" fill="#060b16" stroke="${k}" stroke-width="3.5"/>`;
+    s += `<text x="${CX}" y="352" text-anchor="middle" font-family="'Poiret One', sans-serif" font-size="92" fill="${k}">E</text>`;
+    // piscina
+    s += `<polygon points="0,600 1600,600 1600,900 0,900" fill="#062337"/>`;
+    s += `<line x1="0" y1="600" x2="1600" y2="600" stroke="${k}" stroke-width="10" opacity=".45" filter="url(#${id}-g)"/><line x1="0" y1="600" x2="1600" y2="600" stroke="${k}" stroke-width="3"/>`;
+    for (let i = 0; i < 6; i++) s += `<path class="a-flow" style="--t:${8 + i * 2}s" d="${sine(640 + i * 44, 6 + i * 2, 0.008 + i * 0.001, i)}" fill="none" stroke="${i % 2 ? '#6fd3ff' : k}" stroke-width="2" stroke-dasharray="40 30" opacity="${n1(0.5 - i * 0.05)}"/>`;
+    s += `<rect class="a-shimmer" style="--t:3s;transform-origin:${CX}px 720px" x="${CX - 60}" y="610" width="120" height="260" fill="${k}" opacity=".16"/>`;
+    s += particles(R, 16, 'ember', '#bfe8ff', { y0: 620, y1: 900 });
+    return s;
+  };
+
+  // Supernatural: lua de sangue, floresta, morcegos e olhos de lobo na escuridão
+  M.moonwood = (c, R, id) => {
+    const [a, , k] = c;
+    let s = '';
+    for (let i = 0; i < 60; i++) s += `<circle cx="${n1(R() * 1600)}" cy="${n1(R() * 500)}" r="${n1(R() * 1.6)}" fill="#fff" opacity="${n1(R() * 0.5)}"/>`;
+    s += `<circle cx="${CX}" cy="300" r="330" fill="url(#${id}-moon)"/><circle cx="${CX}" cy="300" r="170" fill="#efe4d8"/><circle cx="${CX}" cy="300" r="170" fill="${k}" opacity=".32"/>`;
+    s += `<circle cx="${CX - 50}" cy="260" r="26" fill="#000" opacity=".06"/><circle cx="${CX + 60}" cy="340" r="38" fill="#000" opacity=".05"/>`;
+    const bat = (x, y, sc) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M0 0 q12 -14 24 -2 q6 -10 12 0 q6 -10 12 0 q12 -12 24 2 q-18 2 -24 14 q-6 -8 -12 -4 q-6 -4 -12 4 q-6 -12 -24 -14z" fill="#0a0a0f"/>`;
+    for (let i = 0; i < 6; i++) s += `<g class="a-move" style="--t:${n1(12 + R() * 8)}s;--d:${n1(-R() * 12)}s;--dx:${n1(-600 - R() * 600)}px;--dy:${n1(-60 + R() * 120)}px">${bat(n1(1300 + R() * 300), n1(120 + R() * 260), n1(0.8 + R() * 0.9))}</g>`;
+    let trees = '';
+    for (let i = 0; i < 30; i++) {
+      const x = n1(i * 56 + R() * 30 - 20), h = n1(220 + R() * 260), w = n1(40 + R() * 40);
+      trees += `<polygon points="${n1(x - w)},900 ${x},${n1(900 - h - 300)} ${n1(x + w)},900"/>`;
+    }
+    s += `<g fill="${a}">${trees}</g>`;
+    for (const [x, y, t] of [[340, 720, 5], [1260, 760, 7], [780, 800, 6]]) {
+      s += `<g class="a-blink" style="--t:${t}s;transform-origin:${x}px ${y}px"><ellipse cx="${x - 16}" cy="${y}" rx="9" ry="5" fill="#ffd34d"/><ellipse cx="${x + 16}" cy="${y}" rx="9" ry="5" fill="#ffd34d"/><circle cx="${x}" cy="${y}" r="40" fill="#ffd34d" opacity=".1"/></g>`;
+    }
+    s += `<g class="a-drift" style="--t:30s">${[0, 1, 2, 3].map(i => `<ellipse cx="${200 + i * 420}" cy="${820 + (i % 2) * 30}" rx="460" ry="56" fill="#c9d3dd" opacity=".08" filter="url(#${id}-b)"/>`).join('')}</g>`;
+    return s;
+  };
+
+  // Dungeons & Dragons: metrópole à noite, rachadura em brasa e um olho de dragão sobre os prédios
+  M.city = (c, R, id) => {
+    const [, , k] = c;
+    let s = '';
+    s += `<circle cx="${CX}" cy="250" r="380" fill="url(#${id}-glow)"/>`;
+    s += `<g class="a-blink" style="--t:7s;transform-origin:${CX}px 250px"><path d="M${CX - 240} 250 Q${CX} 120 ${CX + 240} 250 Q${CX} 380 ${CX - 240} 250 Z" fill="url(#${id}-fire)" opacity=".95"/><path d="M${CX - 240} 250 Q${CX} 120 ${CX + 240} 250 Q${CX} 380 ${CX - 240} 250 Z" fill="none" stroke="#ffe3b0" stroke-width="2" opacity=".6"/><circle cx="${CX}" cy="250" r="64" fill="#ff3d1a" opacity=".45"/><ellipse class="a-breathe" style="--t:3s" cx="${CX}" cy="250" rx="16" ry="84" fill="#0a0503"/></g>`;
+    let city = '';
+    let x = -20;
+    while (x < 1620) {
+      const w = n1(50 + R() * 90), h = n1(140 + R() * 320);
+      city += `<rect x="${x}" y="${n1(900 - h)}" width="${w}" height="${h}"/>`;
+      if (R() > 0.7) city += `<rect x="${n1(x + w / 2 - 2)}" y="${n1(900 - h - 40)}" width="4" height="40"/>`;
+      x += w + n1(R() * 8);
+    }
+    s += `<g fill="#05070b">${city}</g>`;
+    let win = '';
+    for (let i = 0; i < 90; i++) win += `<rect x="${n1(R() * 1600)}" y="${n1(560 + R() * 320)}" width="6" height="9" fill="${R() > 0.85 ? k : '#ffd9a0'}" opacity="${n1(0.25 + R() * 0.5)}"/>`;
+    s += win;
+    s += `<path class="a-breathe" style="--t:2.6s" d="M0 880 L240 862 L360 884 L560 858 L700 886 L900 860 L1060 888 L1260 862 L1420 884 L1600 866" fill="none" stroke="${k}" stroke-width="6" filter="url(#${id}-g)"/>`;
+    s += `<g class="a-drift" style="--t:26s">${[0, 1, 2].map(i => `<ellipse cx="${300 + i * 560}" cy="${520 + i * 30}" rx="520" ry="70" fill="#2a2a32" opacity=".35" filter="url(#${id}-b)"/>`).join('')}</g>`;
+    s += particles(R, 34, 'ember', k);
+    return s;
+  };
+
+  // Estúdios: um emblema animado para cada casa
+  M.studio = (c, R, id, v) => {
+    const [, , k] = c;
+    const X = 820, Y = 420;
+    let s = '';
+    for (let i = 0; i < 50; i++) s += `<circle cx="${n1(R() * 1600)}" cy="${n1(R() * 900)}" r="${n1(R() * 1.5)}" fill="#fff" opacity="${n1(R() * 0.35)}"/>`;
+    s += `<circle cx="${X}" cy="${Y}" r="420" fill="url(#${id}-glow)"/>`;
+    if (v === 'kendall') {
+      for (const [x, r, t] of [[520, -18, 7], [1120, 18, 8]]) s += `<g style="transform-origin:${x}px 900px;transform:rotate(${r}deg)"><polygon class="a-sway" style="--t:${t}s;transform-origin:${x}px 900px" points="${x - 30},900 ${x + 30},900 ${x + 180},-40 ${x - 180},-40" fill="${k}" opacity=".12"/></g>`;
+      s += `<circle cx="${X}" cy="${Y}" r="190" fill="none" stroke="${k}" stroke-width="4"/><circle cx="${X}" cy="${Y}" r="168" fill="none" stroke="${k}" stroke-width="1.5" opacity=".6"/>`;
+      s += `<g class="a-spin" style="--t:70s;transform-origin:${X}px ${Y}px">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${n1(X + Math.cos(a) * 214)}" cy="${n1(Y + Math.sin(a) * 214)}" r="4" fill="${k}"/>`; }).join('')}</g>`;
+      s += `<text x="${X}" y="${Y + 62}" text-anchor="middle" font-family="'Cinzel', serif" font-weight="900" font-size="180" fill="url(#${id}-metal)">K</text>`;
+    } else if (v === 'meli') {
+      for (let i = 0; i < 3; i++) s += `<circle class="a-ping" style="--t:4.5s;--d:${-i * 1.5}s;transform-origin:${X}px ${Y}px" cx="${X}" cy="${Y}" r="60" fill="none" stroke="${k}" stroke-width="2"/>`;
+      const plus = `M${X - 40} ${Y - 150} h80 v110 h110 v80 h-110 v110 h-80 v-110 h-110 v-80 h110 z`;
+      s += `<path d="${plus}" fill="${k}" opacity=".5" filter="url(#${id}-g)"/><path class="a-breathe" style="--t:3.4s" d="${plus}" fill="${k}" stroke="#fff" stroke-width="3" stroke-opacity=".6"/>`;
+    } else if (v === 'excalibur') {
+      s += `<polygon class="a-breathe" style="--t:5s;transform-origin:${X}px 900px" points="${X - 40},-20 ${X + 40},-20 ${X + 220},900 ${X - 220},900" fill="${k}" opacity=".12"/>`;
+      s += `<path d="M${X - 260} 900 Q${X - 230} 650 ${X - 90} 610 L${X + 110} 600 Q${X + 250} 640 ${X + 280} 900 Z" fill="#0b1220" stroke="${k}" stroke-width="2" stroke-opacity=".35"/>`;
+      // a lâmina desce até a pedra; guarda, cabo e pomo para cima
+      s += `<rect x="${X - 14}" y="330" width="28" height="300" fill="url(#${id}-steel)"/>`;
+      s += `<path d="M${X - 120} 330 Q${X} 300 ${X + 120} 330 L${X + 120} 346 Q${X} 318 ${X - 120} 346 Z" fill="${k}"/>`;
+      s += `<rect x="${X - 11}" y="236" width="22" height="88" rx="4" fill="#3a2a1c"/><circle cx="${X}" cy="226" r="20" fill="${k}"/>`;
+      s += `<circle class="a-breathe" style="--t:3s" cx="${X}" cy="226" r="40" fill="${k}" opacity=".25"/>`;
+      s += particles(R, 24, 'ember', k, { y0: 200, y1: 900 });
+    } else if (v === 'pamazon') {
+      s += `<circle class="a-breathe" style="--t:6s" cx="${X}" cy="${Y - 20}" r="150" fill="${k}" opacity=".85"/>`;
+      const leaf = (x, y, r, sc) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="M0 0 Q120 -120 300 -40 Q160 20 0 0 Z" fill="#04120b"/><path d="M0 0 Q150 -60 300 -40" fill="none" stroke="#0d3524" stroke-width="3"/></g>`;
+      s += `<g class="a-sway" style="--t:6s">${leaf(-40, 200, -20, 1.6)}${leaf(-60, 520, 10, 1.4)}</g><g class="a-sway" style="--t:7s">${leaf(1640, 180, 200, 1.6)}${leaf(1660, 560, 170, 1.4)}</g>`;
+      s += `<g class="a-bob" style="--t:5s"><polygon points="${X},${Y - 150} ${X + 90},${Y - 20} ${X},${Y + 110} ${X - 90},${Y - 20}" fill="#06140d" stroke="#fff3d9" stroke-width="5"/><text x="${X}" y="${Y + 12}" text-anchor="middle" font-family="'Poiret One', sans-serif" font-size="88" fill="#fff3d9">P</text></g>`;
+    } else if (v === 'a25') {
+      s = `<rect width="1600" height="900" fill="#070707"/>`;
+      for (let i = 0; i < 400; i++) s += `<rect x="${n1(R() * 1600)}" y="${n1(R() * 900)}" width="2" height="2" fill="#fff" opacity="${n1(R() * 0.12)}"/>`;
+      s += `<text x="${X}" y="${Y + 90}" text-anchor="middle" font-family="'Bebas Neue', sans-serif" font-size="300" letter-spacing="6" fill="${k}">A25</text>`;
+      s += `<rect class="a-scan" style="--t:6s" x="0" y="0" width="1600" height="3" fill="#fff" opacity=".25"/>`;
+    } else {
+      s += `<g class="a-spin" style="--t:40s;transform-origin:${X - 70}px ${Y}px"><circle cx="${X - 70}" cy="${Y}" r="140" fill="none" stroke="${k}" stroke-width="5" stroke-dasharray="560 320"/></g>`;
+      s += `<g class="a-spin a-rev" style="--t:46s;transform-origin:${X + 70}px ${Y}px"><circle cx="${X + 70}" cy="${Y}" r="140" fill="none" stroke="${k}" stroke-width="5" stroke-dasharray="560 320"/></g>`;
+      s += `<text x="${X}" y="${Y + 26}" text-anchor="middle" font-family="'Cinzel', serif" font-size="80" fill="#fff">×</text>`;
+    }
+    return s;
+  };
+
   /* ---------- montagem ---------- */
   function svg(art, key = 'x') {
     const id = `pv${++uid}`;
@@ -433,6 +613,7 @@ window.PV_ART = (() => {
     lake: 'bebas', slash: 'bebas', desert: 'bebas',
     sigil: 'cormorant', forest: 'cormorant', arena: 'cormorant',
     deco: 'poiret', roulette: 'poiret', lab: 'mono', farm: 'fell', road: 'fell',
+    witch: 'fell', tarot: 'cinzel', school: 'poiret', moonwood: 'cormorant', city: 'cinzel', studio: 'cinzel',
   };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
