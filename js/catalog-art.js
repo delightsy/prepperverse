@@ -567,13 +567,68 @@ window.PV_ART = (() => {
     return s;
   };
 
+  // Sons of the Prophecy: terror folclórico — campo seco, círculo de pedras, árvore com amuletos e o olho da profecia
+  M.folk = (c, R, id) => {
+    const [a, , k] = c;
+    let s = '';
+    s += `<circle cx="${CX}" cy="250" r="360" fill="url(#${id}-glow)"/>`;
+    s += `<g class="a-blink" style="--t:8s;transform-origin:${CX}px 230px"><path d="M${CX - 150} 230 Q${CX} 140 ${CX + 150} 230 Q${CX} 320 ${CX - 150} 230 Z" fill="none" stroke="${k}" stroke-width="3" opacity=".8"/><circle cx="${CX}" cy="230" r="34" fill="${k}" opacity=".85"/><circle cx="${CX}" cy="230" r="12" fill="#0b0a07"/></g>`;
+    for (let i = 0; i < 12; i++) { const ang = (i / 12) * Math.PI * 2; s += `<line x1="${n1(CX + Math.cos(ang) * 175)}" y1="${n1(230 + Math.sin(ang) * 105)}" x2="${n1(CX + Math.cos(ang) * 215)}" y2="${n1(230 + Math.sin(ang) * 130)}" stroke="${k}" stroke-width="2" opacity=".5"/>`; }
+    s += `<polygon points="-20,900 -20,600 1620,600 1620,900" fill="${a}"/>`;
+    let grass = '';
+    for (let i = 0; i < 160; i++) { const x = n1(R() * 1600), h = n1(20 + R() * 60); grass += `<line x1="${x}" y1="900" x2="${n1(x + (R() - 0.5) * 30)}" y2="${n1(900 - h)}"/>`; }
+    s += `<g class="a-sway" style="--t:5s" stroke="#5a5233" stroke-width="2" opacity=".55">${grass}</g>`;
+    let stones = '';
+    for (let i = 0; i < 9; i++) {
+      const ang = Math.PI + (i / 8) * Math.PI, x = n1(CX + Math.cos(ang) * 420), y = n1(690 - Math.sin(ang) * 60), h = n1(90 + R() * 70);
+      stones += `<path d="M${n1(x - 26)} ${y} L${n1(x - 20)} ${n1(y - h)} Q${x} ${n1(y - h - 18)} ${n1(x + 20)} ${n1(y - h)} L${n1(x + 26)} ${y} Z"/>`;
+    }
+    s += `<g fill="#090805">${stones}</g>`;
+    // árvore seca com amuletos pendurados
+    s += `<path d="M330 900 L350 560 Q300 470 220 430 M350 600 Q420 500 520 470 M345 520 Q330 440 360 360 M352 640 Q260 610 180 620" fill="none" stroke="#070604" stroke-width="22" stroke-linecap="round"/>`;
+    for (const [x, y, l] of [[240, 440, 90], [470, 480, 70], [200, 625, 60], [360, 380, 110]]) {
+      s += `<g class="a-sway" style="--t:${n1(4 + R() * 3)}s;transform-origin:${x}px ${y}px"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + l}" stroke="#2a2618" stroke-width="2"/><path d="M${x - 12} ${y + l} L${x} ${y + l + 26} L${x + 12} ${y + l} L${x} ${y + l - 10} Z" fill="none" stroke="${k}" stroke-width="2" opacity=".8"/></g>`;
+    }
+    s += `<g class="a-drift" style="--t:34s">${[0, 1, 2].map(i => `<ellipse cx="${300 + i * 540}" cy="${760 + i * 20}" rx="520" ry="50" fill="#bfb38a" opacity=".07" filter="url(#${id}-b)"/>`).join('')}</g>`;
+    s += particles(R, 18, 'ember', k);
+    return s;
+  };
+
+  // Moonchildrens: lua imensa sobre o mar, o coven em círculo na areia e o reflexo da deusa na água
+  M.mooncult = (c, R, id) => {
+    const [, , k] = c;
+    let s = '';
+    for (let i = 0; i < 80; i++) s += `<circle cx="${n1(R() * 1600)}" cy="${n1(R() * 480)}" r="${n1(R() * 1.6)}" fill="#fff" opacity="${n1(0.1 + R() * 0.55)}"/>`;
+    s += `<circle cx="${CX}" cy="280" r="380" fill="url(#${id}-moon)"/><circle class="a-breathe" style="--t:7s" cx="${CX}" cy="280" r="210" fill="#e9eeff"/>`;
+    s += `<circle cx="${CX - 60}" cy="240" r="34" fill="#c9d1ee" opacity=".5"/><circle cx="${CX + 70}" cy="320" r="46" fill="#c9d1ee" opacity=".4"/><circle cx="${CX + 30}" cy="200" r="18" fill="#c9d1ee" opacity=".5"/>`;
+    // fases da lua em arco
+    for (let i = 0; i < 7; i++) {
+      const x = 260 + i * 70, y = n1(120 + Math.abs(3 - i) * 22);
+      s += `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${k}" stroke-width="1.5" opacity=".55"/><circle cx="${x + (i - 3) * 4}" cy="${y}" r="16" fill="${k}" opacity="${n1(0.12 + (3 - Math.abs(3 - i)) * 0.18)}"/>`;
+    }
+    // mar e reflexo
+    s += `<rect x="0" y="520" width="1600" height="180" fill="#070b1a"/>`;
+    for (let i = 0; i < 9; i++) s += `<rect class="a-shimmer" style="--t:${n1(2 + R() * 2)}s;--d:${n1(-R() * 2)}s;transform-origin:${CX}px ${540 + i * 18}px" x="${n1(CX - 140 + i * 6)}" y="${540 + i * 18}" width="${n1(280 - i * 14)}" height="4" rx="2" fill="#e9eeff" opacity="${n1(0.55 - i * 0.05)}"/>`;
+    for (let i = 0; i < 4; i++) s += `<path class="a-flow" style="--t:${9 + i * 3}s" d="${sine(560 + i * 34, 5, 0.01 + i * 0.002, i)}" fill="none" stroke="${k}" stroke-width="1.4" stroke-dasharray="30 26" opacity=".35"/>`;
+    // areia e o coven em círculo
+    s += `<path d="M-20 700 Q800 650 1620 700 L1620 920 L-20 920 Z" fill="#0e1020"/>`;
+    s += `<ellipse cx="${CX}" cy="790" rx="300" ry="50" fill="none" stroke="${k}" stroke-width="2" stroke-dasharray="8 10" opacity=".55"/>`;
+    const fig = (x, y, sc) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M0 -78 Q-16 -78 -18 -56 Q-30 -40 -32 0 L32 0 Q30 -40 18 -56 Q16 -78 0 -78 Z" fill="#05060c"/>`;
+    let figs = '';
+    for (let i = 0; i < 7; i++) { const ang = Math.PI + (i / 6) * Math.PI, x = n1(CX + Math.cos(ang) * 300), y = n1(790 - Math.sin(ang) * 50); figs += fig(x, y, n1(0.9 + (Math.sin(ang) < -0.5 ? 0.2 : 0))); }
+    s += `<g class="a-bob" style="--t:6s">${figs}</g>`;
+    s += `<circle class="a-breathe" style="--t:3s" cx="${CX}" cy="790" r="18" fill="${k}" filter="url(#${id}-g)"/>`;
+    s += particles(R, 18, 'ember', '#e9eeff', { y0: 600, y1: 900 });
+    return s;
+  };
+
   /* ---------- montagem ---------- */
   function svg(art, key = 'x') {
     const id = `pv${++uid}`;
     const R = seeded(key + (art.variant || ''));
     const [a, b, k] = art.c;
     const body = (M[art.motif] || M.olympus)(art.c, R, id, art.variant);
-    return `<svg class="art__svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="art__svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="${id}-bg" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient>
         <radialGradient id="${id}-glow"><stop offset="0" stop-color="${k}" stop-opacity=".45"/><stop offset=".5" stop-color="${k}" stop-opacity=".12"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>
@@ -613,7 +668,7 @@ window.PV_ART = (() => {
     lake: 'bebas', slash: 'bebas', desert: 'bebas',
     sigil: 'cormorant', forest: 'cormorant', arena: 'cormorant',
     deco: 'poiret', roulette: 'poiret', lab: 'mono', farm: 'fell', road: 'fell',
-    witch: 'fell', tarot: 'cinzel', school: 'poiret', moonwood: 'cormorant', city: 'cinzel', studio: 'cinzel',
+    witch: 'fell', tarot: 'cinzel', school: 'poiret', moonwood: 'cormorant', city: 'cinzel', studio: 'cinzel', folk: 'fell', mooncult: 'cormorant',
   };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));

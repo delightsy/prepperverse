@@ -465,6 +465,7 @@ body.on-catalog .vignette { opacity: .6; }
 }
 .card__logo .tlogo__m { overflow-wrap: anywhere; }
 .card__badges { position: absolute; z-index: 3; top: 8px; left: 8px; display: flex; gap: 6px; transition: opacity .3s; }
+.card:has(.card__date) .card__badges { right: 64px; flex-wrap: wrap; align-items: flex-start; }
 .card__orig {
   position: absolute; z-index: 3; top: 8px; right: 8px;
   width: 22px; height: 22px; border-radius: 6px;
@@ -960,8 +961,7 @@ body.on-catalog .vignette { opacity: .6; }
   .catalog.is-scrolled .cnav, .cnav__links { background: rgba(5, 10, 22, .97); }
   .cmodal__backdrop { backdrop-filter: none; background: rgba(2, 5, 12, .9); }
   .csearch { backdrop-filter: none; background: #040915; }
-  .badge, .card__date, .card__x { background-color: rgba(4, 9, 20, .72); }
-  .badge--new, .badge--leaving, .badge--soon { background-color: unset; }
+  .badge:not(.badge--new):not(.badge--leaving):not(.badge--soon):not(.badge--partner), .card__date, .card__x { background-color: rgba(4, 9, 20, .72); }
   .hbtn--glass, .hround { background: rgba(20, 30, 52, .78); }
   .hero__slide .art, .ubanner .art, .cmodal__hero .art, .player__stage .art { animation: none; }
   .hero__content.is-in > *, .ubanner__txt, .cmodal__head > * { animation-name: riseInLite; }
@@ -1027,3 +1027,55 @@ button.studiochip:hover { background: color-mix(in srgb, var(--k, #d9dde8) 28%, 
 .uni--a25 .uni__name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(20px, 1.7vw, 26px); letter-spacing: .08em; font-weight: 400; }
 .uni--kendall .uni__name, .uni--excalibur .uni__name { font-family: 'Cinzel', serif; }
 .uni--partners .uni__name { letter-spacing: .04em; }
+
+/* ---------------- selos de estúdio: "<ESTÚDIO> ORIGINAL" ---------------- */
+.card__seal { position: absolute; z-index: 3; top: 8px; right: 8px; transition: opacity .3s; }
+.top__poster .card__seal { top: 8px; left: 8px; right: auto; }
+@media (hover: hover) { .card:hover .card__seal { opacity: 0; } }
+.seal {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 8px; border-radius: 5px;
+  font-size: 9.5px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+}
+.seal b { font-weight: 800; letter-spacing: .1em; }
+.seal i { font-style: normal; font-weight: 500; opacity: .8; }
+.seal--lg { height: 28px; padding: 0 12px; font-size: 11.5px; gap: 7px; border-radius: 6px; }
+.seal--lg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%);
+  transform: translateX(-120%); animation: sealShine 5s ease-in-out 1s infinite;
+}
+@keyframes sealShine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+/* Kendall Studios: ouro clássico, serifado */
+.seal--kendall { font-family: 'Cinzel', serif; color: #f1cf7e; background: rgba(14, 11, 5, .82); box-shadow: inset 0 0 0 1px rgba(230, 187, 94, .75); }
+.seal--kendall b { font-weight: 700; }
+/* Meli+: magenta vibrante */
+.seal--meliplus { font-family: var(--font-display); color: #fff; background: linear-gradient(120deg, #ff4f9a, #c2187a); box-shadow: 0 0 14px -3px rgba(255, 90, 160, .8); }
+.seal--meliplus b { font-weight: 900; letter-spacing: .04em; font-size: 1.15em; }
+/* Excalibur: aço e azul lunar */
+.seal--excalibur { font-family: 'Cinzel', serif; color: #0a1628; background: linear-gradient(180deg, #eef5ff, #9cc0e8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7); }
+.seal--excalibur b { font-weight: 900; }
+/* Pamazon: verde-selva e dourado */
+.seal--pamazon { font-family: 'Poiret One', sans-serif; color: #ffcf7a; background: rgba(6, 34, 22, .88); box-shadow: inset 0 0 0 1px rgba(255, 178, 77, .6); }
+.seal--pamazon b { font-family: var(--font-display); font-weight: 800; }
+.seal--pamazon::before { content: '◆'; font-size: .9em; color: #ffb24d; }
+/* A25: preto e branco, seco */
+.seal--a25 { font-family: 'Bebas Neue', sans-serif; font-size: 12px; letter-spacing: .16em; color: #0a0a0a; background: #f3efe6; border-radius: 2px; }
+.seal--a25 b { font-weight: 400; }
+.seal--a25.seal--lg { font-size: 15px; }
+
+.connection { display: flex; gap: 10px; margin-top: 14px; font-size: 13px; line-height: 1.55; color: rgba(214, 222, 255, .82); }
+.connection span { color: #cfd8ff; text-shadow: 0 0 10px rgba(200, 210, 255, .8); }
+
+/* capas como imagem (celular) */
+.art__img { display: block; width: 100%; height: 100%; object-fit: cover; animation: artIn .5s ease both; }
+
+@media (hover: none), (pointer: coarse), (max-width: 760px) {
+  .catalog { overscroll-behavior: contain; }
+  .row, .page .grid__cell, .soonitem { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+  .seal--lg::after { display: none; }
+  .card__frame, .top__poster, .uni { box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+  .reveal.is-in { transition-duration: .5s; transition-delay: 0s; }
+  .row.reveal.is-in .card, .row.reveal.is-in .top, .row.is-in .uni { animation: none; }
+}
