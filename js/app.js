@@ -10,26 +10,49 @@
   const BRAND_BLUE = '#2aa8ff';
 
   /* ---------------------------------------------------------
+     Ícones (personagens recortados que "vazam" do círculo)
+     src  → figura já posicionada (canvas 140% × 150% do círculo)
+     mask → onde a figura pode aparecer (círculo + o que vaza)
+     mood → animação contínua da figura
+     --------------------------------------------------------- */
+  const AVATARS = {
+    amber:  { label: 'Amber',  src: 'assets/avatars/amber.png',  mask: 'assets/avatars/amber-mask.png',  mood: 'sway' },
+    pam:    { label: 'Pam',    src: 'assets/avatars/pam.png',    mask: 'assets/avatars/pam-mask.png',    mood: 'reach' },
+    cheuro: { label: 'Cheuro', src: 'assets/avatars/cheuro.png', mask: 'assets/avatars/cheuro-mask.png', mood: 'turn' },
+  };
+  Object.values(AVATARS).forEach(a => { new Image().src = a.src; });
+
+  /* ---------------------------------------------------------
      Perfis
-     Para usar um ícone, coloque a imagem em assets/avatars/
-     e preencha `avatar`, ex.: avatar: 'assets/avatars/amber.png'
      --------------------------------------------------------- */
   const DEFAULT_PROFILES = [
-    { id: 'amber',  name: 'Amber',  color: '#ffb547', avatar: null },
+    { id: 'amber',  name: 'Amber',  color: '#ffb547', avatar: 'amber' },
     { id: 'zee',    name: 'Zee',    color: '#4cc9ff', avatar: null },
-    { id: 'cheuro', name: 'Cheuro', color: '#a78bfa', avatar: null },
+    { id: 'cheuro', name: 'Cheuro', color: '#a78bfa', avatar: 'cheuro' },
     { id: 'merlin', name: 'Merlin', color: '#3ee0a8', avatar: null },
-    { id: 'pam',    name: 'Pam',    color: '#ff7ab6', avatar: null },
+    { id: 'pam',    name: 'Pam',    color: '#ff7ab6', avatar: 'pam' },
     { id: 'zee-2',  name: 'Zee',    color: '#ff8a5b', avatar: null },
   ];
   const PALETTE = ['#ffb547', '#4cc9ff', '#a78bfa', '#3ee0a8', '#ff7ab6', '#ff8a5b', '#f5e05a', '#7aa2ff'];
-  const STORE_KEY = 'prepperverse.profiles.v1';
+  const STORE_KEY = 'prepperverse.profiles.v2';
+  const OLD_KEY = 'prepperverse.profiles.v1';
 
+  const valid = raw => Array.isArray(raw) && raw.every(p => p && typeof p.name === 'string');
   const store = {
     load() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORE_KEY));
-        if (Array.isArray(raw) && raw.every(p => p && typeof p.name === 'string')) return raw;
+        if (valid(raw)) return raw.map(p => ({ ...p, avatar: AVATARS[p.avatar] ? p.avatar : null }));
+        // migra a versão anterior: mantém edições e aplica os novos ícones padrão
+        const old = JSON.parse(localStorage.getItem(OLD_KEY));
+        if (valid(old)) {
+          const list = old.map(p => {
+            const def = DEFAULT_PROFILES.find(d => d.id === p.id);
+            return { ...p, avatar: def ? def.avatar : null };
+          });
+          this.save(list);
+          return list;
+        }
       } catch (_) { /* ignora */ }
       return DEFAULT_PROFILES.map(p => ({ ...p }));
     },
@@ -236,17 +259,61 @@
     function avatarMarkup(p) {
       const wrap = document.createElement('span');
       wrap.className = 'profile__avatar';
-      if (p.avatar) {
+      const disc = document.createElement('span');
+      disc.className = 'profile__disc';
+      wrap.append(disc);
+
+      const a = AVATARS[p.avatar];
+      if (a) {
+        wrap.classList.add('has-fig');
+        wrap.dataset.mood = a.mood;
+        const fig = document.createElement('span');
+        fig.className = 'profile__fig';
+        fig.style.webkitMaskImage = fig.style.maskImage = `url("${a.mask}")`;
+        const pose = document.createElement('span');
+        pose.className = 'profile__pose';
         const img = document.createElement('img');
-        img.src = p.avatar; img.alt = ''; img.draggable = false;
-        wrap.append(img);
+        img.src = a.src; img.alt = ''; img.draggable = false; img.decoding = 'async';
+        pose.append(img);
+        fig.append(pose);
+        wrap.append(fig);
       } else {
         const ini = document.createElement('span');
         ini.className = 'profile__initial';
-        ini.textContent = p.name.trim().charAt(0).toUpperCase();
-        wrap.append(ini);
+        ini.textContent = (p.name.trim().charAt(0) || '?').toUpperCase();
+        disc.append(ini);
       }
+
+      const rim = document.createElement('span');
+      rim.className = 'profile__rim';
+      wrap.append(rim);
+
+      // partículas que sobem do círculo + onda do toque
+      const sparks = document.createElement('span');
+      sparks.className = 'profile__sparks';
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('i');
+        s.style.setProperty('--x', `${12 + Math.random() * 76}%`);
+        s.style.setProperty('--d', `${(-Math.random() * 6).toFixed(2)}s`);
+        s.style.setProperty('--t', `${(4.5 + Math.random() * 3).toFixed(2)}s`);
+        s.style.setProperty('--z', (0.6 + Math.random() * 0.8).toFixed(2));
+        sparks.append(s);
+      }
+      const ripple = document.createElement('span');
+      ripple.className = 'profile__ripple';
+      wrap.append(sparks, ripple);
       return wrap;
+    }
+
+    // reação ao toque/clique: a figura salta e uma onda de luz sai do círculo
+    function bindPress(btn) {
+      btn.addEventListener('pointerdown', () => {
+        btn.classList.remove('is-pressed');
+        void btn.offsetWidth;
+        btn.classList.add('is-pressed');
+        clearTimeout(btn._pt);
+        btn._pt = setTimeout(() => btn.classList.remove('is-pressed'), 900);
+      });
     }
 
     function decorate(btn) {
@@ -284,6 +351,7 @@
       li.append(move);
 
       bindTilt(btn);
+      bindPress(btn);
       btn.addEventListener('pointerenter', () => !busy && setAccent(p.color));
       btn.addEventListener('focus', () => !busy && setAccent(p.color));
       btn.addEventListener('click', () => (managing ? editor.open(p) : select(p, li)));
@@ -297,7 +365,7 @@
       li.innerHTML = `
         <div class="profile__move">
           <button type="button" class="profile__btn" aria-label="Adicionar perfil">
-            <span class="profile__avatar">
+            <span class="profile__avatar"><span class="profile__disc"></span>
               <svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             </span>
           </button>
@@ -416,8 +484,9 @@
     const dlg = $('#editor');
     const form = $('form', dlg);
     const input = form.elements.name;
-    const preview = $('.editor__preview span', dlg);
+    const preview = $('.editor__preview', dlg);
     const list = $('.swatches__list', dlg);
+    const icons = $('.icons__list', dlg);
     const del = $('[data-action="delete"]', dlg);
     let current = null;
 
@@ -429,10 +498,45 @@
       list.append(label);
     });
 
+    // opções de ícone: inicial do nome + personagens disponíveis
+    [['', 'Inicial'], ...Object.entries(AVATARS).map(([k, a]) => [k, a.label])].forEach(([key, label]) => {
+      const opt = document.createElement('label');
+      opt.className = 'icon-opt';
+      const r = document.createElement('input');
+      r.type = 'radio'; r.name = 'avatar'; r.value = key;
+      const thumb = document.createElement('span');
+      thumb.className = 'icon-opt__thumb';
+      const cap = document.createElement('span');
+      cap.className = 'icon-opt__label';
+      cap.textContent = label;
+      opt.append(r, thumb, cap);
+      icons.append(opt);
+    });
+
+    function draft() {
+      return {
+        name: input.value.trim() || '+',
+        color: form.elements.color.value || PALETTE[0],
+        avatar: form.elements.avatar.value || null,
+      };
+    }
+
+    let lastPreviewKey = '';
     function sync() {
-      const color = form.elements.color.value || PALETTE[0];
-      form.style.setProperty('--c', color);
-      preview.textContent = (input.value.trim().charAt(0) || '+').toUpperCase();
+      const d = draft();
+      form.style.setProperty('--c', d.color);
+      // a prévia só é refeita quando muda o ícone ou a inicial (evita reiniciar a animação)
+      const key = `${d.avatar}|${d.avatar ? '' : d.name.charAt(0).toUpperCase()}`;
+      if (key !== lastPreviewKey) {
+        lastPreviewKey = key;
+        preview.replaceChildren(profilesView.avatarMarkup(d));
+      }
+      [...icons.children].forEach(opt => {
+        const v = $('input', opt).value || null;
+        const t = $('.icon-opt__thumb', opt);
+        const k = `${v}|${v ? '' : d.name.charAt(0).toUpperCase()}`;
+        if (t.dataset.k !== k) { t.dataset.k = k; t.replaceChildren(profilesView.avatarMarkup({ ...d, avatar: v })); }
+      });
     }
     form.addEventListener('input', () => { input.classList.remove('is-invalid'); sync(); });
 
@@ -443,7 +547,10 @@
       const used = new Set(profilesView.list.map(x => x.color));
       const color = p ? p.color : (PALETTE.find(c => !used.has(c)) || PALETTE[0]);
       [...form.elements.color].forEach(r => { r.checked = r.value === color; });
+      const av = p && p.avatar ? p.avatar : '';
+      [...form.elements.avatar].forEach(r => { r.checked = r.value === av; });
       del.hidden = !p;
+      lastPreviewKey = '';
       sync();
       dlg.showModal();
       requestAnimationFrame(() => input.focus());
@@ -453,10 +560,10 @@
       e.preventDefault();
       const name = input.value.trim();
       if (!name) { input.classList.add('is-invalid'); input.focus(); return; }
-      const color = form.elements.color.value || PALETTE[0];
+      const { color, avatar } = draft();
       profilesView.save(current
-        ? { ...current, name, color }
-        : { id: `p-${Date.now().toString(36)}`, name, color, avatar: null });
+        ? { ...current, name, color, avatar }
+        : { id: `p-${Date.now().toString(36)}`, name, color, avatar });
       dlg.close();
     });
     $('[data-action="cancel"]', dlg).addEventListener('click', () => dlg.close());

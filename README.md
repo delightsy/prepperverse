@@ -19,11 +19,15 @@ Dica: `http://localhost:8000/#perfis` pula a intro.
 
 ## Ícones dos perfis
 
-Coloque as imagens em `assets/avatars/` e preencha o campo `avatar` em `DEFAULT_PROFILES` (`js/app.js`):
+Os personagens ficam em `assets/avatars/`:
 
-```js
-{ id: 'amber', name: 'Amber', color: '#ffb547', avatar: 'assets/avatars/amber.png' },
-```
+- `recortes/<nome>.png`: recorte em tamanho original, com fundo transparente.
+- `<nome>.png`: figura já posicionada para o círculo (a área extra acima/abaixo é o que "vaza").
+- `<nome>-mask.png`: máscara que define o que pode aparecer fora do círculo (cabeça, a mão da Pam).
 
-As edições feitas em "Gerenciar perfis" ficam salvas no `localStorage` do navegador
-(chave `prepperverse.profiles.v1`). Apague essa chave para voltar aos perfis padrão.
+Os ícones disponíveis estão em `AVATARS` (`js/app.js`), e cada perfil aponta para um deles
+(`avatar: 'amber'`) ou usa a inicial do nome (`avatar: null`). O ícone pode ser trocado em
+"Gerenciar perfis" → tocar no perfil → **Ícone**.
+
+As edições ficam salvas no `localStorage` do navegador (chave `prepperverse.profiles.v2`).
+Apague essa chave para voltar aos perfis padrão.

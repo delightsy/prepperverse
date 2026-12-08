@@ -77,12 +77,16 @@
   <!-- ============ EDITOR DE PERFIL ============ -->
   <dialog id="editor" class="editor">
     <form class="editor__card" novalidate>
-      <div class="editor__preview"><span></span></div>
+      <div class="editor__preview" aria-hidden="true"></div>
       <h3 class="editor__title">Editar perfil</h3>
       <label class="field">
         <span>Nome</span>
         <input name="name" maxlength="16" autocomplete="off" required>
       </label>
+      <fieldset class="icons">
+        <legend>Ícone</legend>
+        <div class="icons__list"></div>
+      </fieldset>
       <fieldset class="swatches">
         <legend>Cor do perfil</legend>
         <div class="swatches__list"></div>
