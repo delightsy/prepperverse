@@ -31,22 +31,24 @@
     { id: 'cheuro', name: 'Cheuro', color: '#a78bfa', avatar: 'cheuro' },
     { id: 'merlin', name: 'Merlin', color: '#3ee0a8', avatar: null },
     { id: 'pam',    name: 'Pam',    color: '#ff7ab6', avatar: 'pam' },
-    { id: 'zee-2',  name: 'Zee',    color: '#ff8a5b', avatar: null },
+    { id: 'meli',   name: 'Meli',   color: '#ff8a5b', avatar: null },
   ];
   const PALETTE = ['#ffb547', '#4cc9ff', '#a78bfa', '#3ee0a8', '#ff7ab6', '#ff8a5b', '#f5e05a', '#7aa2ff'];
   const STORE_KEY = 'prepperverse.profiles.v2';
   const OLD_KEY = 'prepperverse.profiles.v1';
 
   const valid = raw => Array.isArray(raw) && raw.every(p => p && typeof p.name === 'string');
+  // o segundo "Zee" da lista original passou a ser Meli
+  const fixMeli = p => (p.id === 'zee-2' && p.name === 'Zee' ? { ...p, id: 'meli', name: 'Meli' } : p);
   const store = {
     load() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORE_KEY));
-        if (valid(raw)) return raw.map(p => ({ ...p, avatar: AVATARS[p.avatar] ? p.avatar : null }));
+        if (valid(raw)) return raw.map(fixMeli).map(p => ({ ...p, avatar: AVATARS[p.avatar] ? p.avatar : null }));
         // migra a versão anterior: mantém edições e aplica os novos ícones padrão
         const old = JSON.parse(localStorage.getItem(OLD_KEY));
         if (valid(old)) {
-          const list = old.map(p => {
+          const list = old.map(fixMeli).map(p => {
             const def = DEFAULT_PROFILES.find(d => d.id === p.id);
             return { ...p, avatar: def ? def.avatar : null };
           });
