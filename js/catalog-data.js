@@ -247,9 +247,9 @@ window.PV_DATA = (() => {
     { id: 'supernatural', title: 'Supernatural', logo: ['', 'Supernatural', ''], type: 'series', date: '2027-06-18', universe: 'terror', genres: ['Sobrenatural', 'Drama', 'Ação'],
       blurb: 'Dois irmãos, um carro antigo e a estrada que leva a tudo aquilo que a humanidade jurou ser lenda.',
       art: { motif: 'road', c: ['#090706', '#2b1d11', '#f2a33a'] } },
-    { id: 'godsmonsters', title: 'Gods & Monsters', logo: ['', 'Gods', '& Monsters'], type: 'series', date: '2027-08-13', universe: 'halfblood', genres: ['Fantasia', 'Drama'],
-      blurb: 'No Olimpo, a fronteira entre o divino e o monstruoso depende apenas de quem conta a história. Uma série sobre os mitos vistos pelo lado de quem perdeu.',
-      art: { motif: 'olympus', variant: 'marble', c: ['#141418', '#3a3a44', '#e9e4d8'] } },
+    { id: 'godsmonsters', title: 'Gods & Monsters', logo: ['Crimson Circle', 'Gods', '& Monsters'], type: 'series', date: '2027-08-13', universe: 'terror', genres: ['Fantasia sombria', 'Magia', 'Sobrenatural'],
+      blurb: 'Raina Elson passou a vida escondendo o nome que as bruxas só pronunciam em voz baixa: Circe. Agora ela vai atrás do Coven Carmesim, o círculo que a marcou com sangue, e não pretende deixar nada de pé. O que começa como acerto de contas desperta uma magia antiga demais para ser contida, e a catástrofe que vem a seguir não tem precedentes.',
+      art: { motif: 'sigil', c: ['#0b0210', '#34092a', '#e0306a'] } },
   ];
 
   const UNIVERSES = [

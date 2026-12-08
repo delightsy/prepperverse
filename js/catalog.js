@@ -107,6 +107,7 @@
   const hydrate = (a) => { if (a.dataset.art && !a.firstElementChild) a.innerHTML = A.svg(ARTS[a.dataset.art], a.dataset.art); };
   const liven = (a) => { hydrate(a); a.classList.add('is-live'); };
   const LITE = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)').matches;
+  A.lite = LITE;
   const ratingChip = (r) => `<span class="rating rating--${r}" title="${esc(D.RATING[r] || '')}">${r}</span>`;
   const metaLine = (t) => {
     const parts = [t.year, t.type === 'series' ? `${t.seasons} temporada` : fmtRun(t.runtime)];
@@ -724,7 +725,7 @@
   function openPlayer(t, { e, start, trailer }) {
     closeModal();
     const dur = trailer ? 150 : t.type === 'series' ? t.episodes[e - 1].runtime * 60 : t.runtime * 60;
-    const epObj = t.type === 'series' ? t.episodes[e - 1] : null;
+    const epObj = !trailer && t.type === 'series' && t.episodes ? t.episodes[e - 1] : null;
     Object.assign(player, { open: true, t, e, dur, time: start * dur, playing: false, trailer, speed: 1, subs: true, lastMove: performance.now(), quote: -1, intro: !trailer && (t.original || false) });
     pl.style.setProperty('--k', t.art.c[2]);
     pl.innerHTML = `
@@ -804,11 +805,12 @@
     const nx = $('.player__next', pl);
     if (nx) nx.classList.toggle('is-shown', f > 0.92);
     const subs = $('.player__subs', pl);
-    const qi = player.subs && player.playing ? Math.floor(player.time / 6) % (player.t.quotes.length + 1) : -1;
+    const Q = player.t.quotes || (player.t.blurb || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+    const qi = player.subs && player.playing ? Math.floor(player.time / 6) % (Q.length + 1) : -1;
     if (qi !== player.quote) {
       player.quote = qi;
       subs.classList.remove('is-in');
-      if (qi >= 0 && qi < player.t.quotes.length) { subs.textContent = player.t.quotes[qi]; void subs.offsetWidth; subs.classList.add('is-in'); }
+      if (qi >= 0 && qi < Q.length) { subs.textContent = Q[qi]; void subs.offsetWidth; subs.classList.add('is-in'); }
     }
   }
 

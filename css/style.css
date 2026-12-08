@@ -50,26 +50,25 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .aurora {
   position: fixed; inset: -20%;
   z-index: 0; pointer-events: none;
-  filter: blur(90px);
   opacity: 0;
   transition: opacity 2.5s ease;
 }
 body.on-profiles .aurora,
 body.on-welcome .aurora { opacity: .9; }
-.aurora span { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+.aurora span { position: absolute; border-radius: 50%; will-change: transform; }
 .aurora span:nth-child(1) {
   width: 50vw; height: 50vw; left: 12%; top: 18%;
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 24%, transparent), transparent);
   animation: drift1 24s ease-in-out infinite alternate;
 }
 .aurora span:nth-child(2) {
   width: 42vw; height: 42vw; right: 10%; top: 30%;
-  background: rgba(40, 90, 220, .22);
+  background: radial-gradient(closest-side, rgba(40, 90, 220, .24), transparent);
   animation: drift2 30s ease-in-out infinite alternate;
 }
 .aurora span:nth-child(3) {
   width: 60vw; height: 30vw; left: 25%; bottom: 8%;
-  background: color-mix(in srgb, var(--accent) 16%, rgba(20, 50, 120, .2));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 18%, rgba(20, 50, 120, .22)), transparent);
   animation: drift3 36s ease-in-out infinite alternate;
 }
 @keyframes drift1 { to { transform: translate(14vw, 8vh) scale(1.15); } }

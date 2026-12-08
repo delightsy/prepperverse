@@ -411,6 +411,23 @@ window.PV_ART = (() => {
     </svg>`;
   }
 
+  // Modo leve (celular): o Safari desenha desfoques SVG no processador, quadro a quadro.
+  // Brilhos e névoas viram gradientes radiais (mesmo efeito suave, custo quase zero).
+  const api = { lite: false };
+  function svgOut(art, key) {
+    let s = svg(art, key);
+    if (!api.lite) return s;
+    const id = s.match(/id="(pv\d+)-bg"/)[1];
+    const soft = new Map();
+    s = s.replace(new RegExp(`<(circle|ellipse)([^>]*?) fill="(#[0-9a-fA-F]{3,8})"([^>]*?) filter="url\\(#${id}-[gb]\\)"`, 'g'), (m, tag, pre, col, post) => {
+      if (!soft.has(col)) soft.set(col, `${id}-s${soft.size}`);
+      return `<${tag}${pre} fill="url(#${soft.get(col)})"${post}`;
+    });
+    s = s.replace(new RegExp(` filter="url\\(#${id}-[gb]\\)"`, 'g'), '');
+    const defs = [...soft].map(([col, sid]) => `<radialGradient id="${sid}"><stop offset="0" stop-color="${col}"/><stop offset=".45" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`).join('');
+    return s.replace(/<filter[\s\S]*?<\/filter>/g, '').replace('</defs>', defs + '</defs>');
+  }
+
   const FONT = {
     olympus: 'cinzel', crown: 'cinzel', noxus: 'cinzel', dice: 'cinzel',
     lake: 'bebas', slash: 'bebas', desert: 'bebas',
@@ -430,5 +447,5 @@ window.PV_ART = (() => {
     </div>`;
   }
 
-  return { svg, logo, esc };
+  return Object.assign(api, { svg: svgOut, logo, esc });
 })();

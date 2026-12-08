@@ -955,6 +955,7 @@ body.on-catalog .vignette { opacity: .6; }
 /* ---------------- toque / celular: leve e estável ---------------- */
 @media (hover: none), (pointer: coarse), (max-width: 760px) {
   .catalog { background: #050b17; }
+  body.on-catalog .aurora, body.on-catalog .spotlight, body.on-catalog #stars { display: none; }
   .catalog *, .cmodal__panel *, .csearch *, .player * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   .catalog.is-scrolled .cnav, .cnav__links { background: rgba(5, 10, 22, .97); }
   .cmodal__backdrop { backdrop-filter: none; background: rgba(2, 5, 12, .9); }
