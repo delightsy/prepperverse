@@ -121,8 +121,8 @@ body.on-catalog .vignette { opacity: .6; }
   position: absolute; inset: -4%;
   opacity: 0;
   transition: opacity 1.3s ease;
-  transform: translate(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -18px + var(--sy, 0px)));
 }
+.hero__slides { will-change: transform; }
 .hero__slide.is-active { opacity: 1; }
 .hero__slide .art { animation: kenburns 22s ease-in-out infinite alternate; }
 @keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
@@ -354,7 +354,7 @@ body.on-catalog .vignette { opacity: .6; }
 /* ---------------- linhas ---------------- */
 .rows { position: relative; z-index: 2; margin-top: -8vh; padding-bottom: 30px; }
 .row { margin: 4px 0 10px; }
-.row__head { display: flex; align-items: baseline; gap: 14px; padding: 0 var(--pad); }
+.row__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 0 var(--pad); }
 .row__head h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); letter-spacing: -.005em; }
 .row__sub { font-size: 13px; color: var(--muted); }
 .row__wrap { position: relative; }
@@ -394,13 +394,13 @@ body.on-catalog .vignette { opacity: .6; }
 .art > svg { animation: artIn .6s ease both; }
 @keyframes artIn { from { opacity: 0; } }
 .art__svg { display: block; width: 100%; height: 100%; }
-.art:not(.is-live) * { animation-play-state: paused !important; }
+.art:not(.is-live) svg * { animation-play-state: paused !important; }
 .a-spin, .a-breathe, .a-shimmer, .a-ping, .a-flame, .a-sway, .a-drip, .a-cut { transform-box: fill-box; transform-origin: center; }
 .a-spin { animation: aSpin var(--t, 60s) linear infinite; }
 .a-rev { animation-direction: reverse !important; }
 .a-move { animation: aMove var(--t, 8s) linear var(--d, 0s) infinite; opacity: 0; }
 .a-drift { animation: aDrift var(--t, 30s) ease-in-out infinite alternate; }
-.a-flicker { animation: aFlicker var(--t, 4s) steps(1) infinite; }
+.a-flicker { animation: aFlicker var(--t, 4s) ease-in-out infinite; }
 .a-breathe { animation: aBreathe var(--t, 6s) ease-in-out infinite alternate; }
 .a-shimmer { animation: aShimmer var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate; }
 .a-slide { animation: aSlide var(--t, 20s) linear infinite; }
@@ -418,7 +418,7 @@ body.on-catalog .vignette { opacity: .6; }
 @keyframes aSpin { to { transform: rotate(360deg); } }
 @keyframes aMove { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: .85; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
 @keyframes aDrift { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
-@keyframes aFlicker { 0% { opacity: 1; } 7% { opacity: .25; } 9% { opacity: 1; } 48% { opacity: .9; } 50% { opacity: .15; } 53% { opacity: 1; } 80% { opacity: .7; } }
+@keyframes aFlicker { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
 @keyframes aBreathe { from { transform: scale(.96); } to { transform: scale(1.04); } }
 @keyframes aShimmer { to { transform: scaleX(1.35); opacity: .2; } }
 @keyframes aSlide { to { transform: translateX(60px); } }
@@ -448,7 +448,6 @@ body.on-catalog .vignette { opacity: .6; }
   border-radius: 12px; overflow: hidden;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 30px -18px rgba(0, 0, 0, .9);
   transition: transform .5s var(--ease-out), box-shadow .5s;
-  transform: translateZ(0);
 }
 .card__frame::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -627,10 +626,10 @@ body.on-catalog .vignette { opacity: .6; }
 }
 .chip:hover { background: rgba(255, 255, 255, .08); transform: translateY(-1px); }
 .chip.is-on { background: #eef5ff; color: #06101f; box-shadow: 0 8px 24px -10px var(--accent); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 26px 16px; }
-.grid .card { width: 100%; }
+:is(.catalog, .csearch, .cmodal) .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 26px 16px; max-width: none; }
+:is(.catalog, .csearch, .cmodal) .grid .card { width: 100%; }
 .grid__cell.is-hidden { display: none; }
-.grid--modal { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 18px 12px; }
+.cmodal .grid--modal { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 18px 12px; }
 
 .soon { display: grid; }
 .soonitem {
@@ -918,15 +917,19 @@ body.on-catalog .vignette { opacity: .6; }
   .cnav__links button { height: 62px; font-size: 12px; padding: 0 6px; }
   .cnav__ink { bottom: auto; top: 0; }
   .me__name { display: none; }
-  .hero { height: 86vh; min-height: 560px; margin-top: -64px; }
+  .hero { height: auto; min-height: 88svh; margin-top: -64px; display: flex; flex-direction: column; justify-content: flex-end; }
   .hero__shade { background: linear-gradient(0deg, rgba(5, 11, 23, 1) 0%, rgba(5, 11, 23, .85) 38%, rgba(5, 11, 23, .2) 70%, rgba(4, 9, 20, .5) 100%); }
-  .hero__content { bottom: 70px; }
+  .hero__content { position: relative; left: auto; bottom: auto; width: auto; max-height: none; padding: 150px var(--pad) 46px; }
+  .hero__actions .hbtn--primary { flex: 1 1 100%; justify-content: center; }
+  .hero__actions [data-act="restart"] { width: 48px; padding: 0; justify-content: center; }
+  .hero__actions [data-act="restart"] .hbtn__txt { display: none; }
   .hero__syn { -webkit-line-clamp: 3; margin: 12px 0 18px; }
   .hero__cast { display: none; }
   .hbtn { height: 48px; padding: 0 16px; font-size: 14px; }
   .hround { width: 48px; height: 48px; }
   .rows { margin-top: -2vh; padding-bottom: 80px; }
   .card { flex-basis: min(72vw, 300px); }
+  .row__sub { flex-basis: 100%; font-size: 12px; }
   .top { flex-basis: min(52vw, 220px); }
   .unis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .soonitem { grid-template-columns: 1fr; gap: 14px; }
@@ -948,3 +951,22 @@ body.on-catalog .vignette { opacity: .6; }
   .cfoot { padding-bottom: 100px; }
   .toasts { bottom: 80px; }
 }
+
+/* ---------------- toque / celular: leve e estável ---------------- */
+@media (hover: none), (pointer: coarse), (max-width: 760px) {
+  .catalog { background: #050b17; }
+  .catalog *, .cmodal__panel *, .csearch *, .player * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .catalog.is-scrolled .cnav, .cnav__links { background: rgba(5, 10, 22, .97); }
+  .cmodal__backdrop { backdrop-filter: none; background: rgba(2, 5, 12, .9); }
+  .csearch { backdrop-filter: none; background: #040915; }
+  .badge, .card__date, .card__x { background-color: rgba(4, 9, 20, .72); }
+  .badge--new, .badge--leaving, .badge--soon { background-color: unset; }
+  .hbtn--glass, .hround { background: rgba(20, 30, 52, .78); }
+  .hero__slide .art, .ubanner .art, .cmodal__hero .art, .player__stage .art { animation: none; }
+  .hero__content.is-in > *, .ubanner__txt, .cmodal__head > * { animation-name: riseInLite; }
+  .player__grain { display: none; }
+  .catalog.is-shown { animation: catInLite .6s ease backwards; }
+  .uni .art { filter: none; }
+}
+@keyframes riseInLite { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes catInLite { from { opacity: 0; } }

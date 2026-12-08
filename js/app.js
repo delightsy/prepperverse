@@ -86,6 +86,8 @@
     }
 
     function resize() {
+      // no celular a barra de endereço muda a altura ao rolar: só recria o canvas se a mudança for real
+      if (w && innerWidth === w && Math.abs(innerHeight - h) < 140) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = innerWidth; h = innerHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
@@ -95,8 +97,9 @@
       list.length = n;
     }
 
-    let last = performance.now();
+    let last = performance.now(), paused = false, running = true;
     function frame(now) {
+      if (paused) { running = false; return; }
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       speed += (target - speed) * Math.min(1, dt * 2.4);
@@ -150,6 +153,11 @@
 
     return {
       setSpeed(v) { target = v; },
+      // pausa o céu quando ele está coberto (catálogo no celular): libera a GPU para o resto
+      pause(p) {
+        paused = !!p;
+        if (!paused && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+      },
       burst(peak = 2.4, settle = 0.018, hold = 450) {
         if (reduceMotion) return;
         target = peak;

@@ -86,7 +86,6 @@ window.PV_ART = (() => {
       for (let x = 0; x < 1600; x += 46) perf += `<rect x="${x}" y="14" width="24" height="16" rx="3"/><rect x="${x}" y="870" width="24" height="16" rx="3"/>`;
       s += `<g class="a-slide" style="--t:6s" fill="#fff" opacity=".18">${perf}</g>`;
     }
-    if (v === 'storm') s += `<rect class="a-flash" style="--t:7s" width="1600" height="900" fill="#e8e6ff"/>`;
     s += particles(R, 34, v === 'snow' ? 'snow' : 'ember', v === 'snow' ? '#fff' : k, v === 'snow' ? { y0: -100, y1: 400 } : {});
     return s;
   };
@@ -266,7 +265,7 @@ window.PV_ART = (() => {
     s += `<g stroke="#030503" stroke-width="5"><line x1="1290" y1="600" x2="1270" y2="440"/><line x1="1250" y1="600" x2="1270" y2="440"/></g>`;
     s += `<g class="a-spin" style="--t:22s">${[0, 1, 2, 3].map(i => `<rect x="1266" y="350" width="8" height="90" fill="#030503" transform="rotate(${i * 90} 1270 440)"/>`).join('')}</g>`;
     s += `<g class="a-drift" style="--t:30s" fill="none" stroke="#030503" stroke-width="3">${[0, 1, 2, 3, 4].map(i => `<path d="M${400 + i * 160} ${150 + (i % 3) * 40} q12 -12 24 0 q12 -12 24 0"/>`).join('')}</g>`;
-    s += `<rect class="a-flash" style="--t:9s" width="1600" height="900" fill="${k}"/>`;
+    
     s += `<g class="a-drift" style="--t:34s">${[0, 1, 2].map(i => `<ellipse cx="${300 + i * 560}" cy="620" rx="520" ry="40" fill="${k}" opacity=".06" filter="url(#${id}-b)"/>`).join('')}</g>`;
     return s;
   };
@@ -384,7 +383,7 @@ window.PV_ART = (() => {
     }
     s += `<g fill="#020202">${trees}</g>`;
     s += `<ellipse class="a-breathe" style="--t:3s" cx="900" cy="860" rx="180" ry="60" fill="${k}" opacity=".25" filter="url(#${id}-b)"/><ellipse class="a-breathe" style="--t:3s" cx="1100" cy="860" rx="180" ry="60" fill="${k}" opacity=".25" filter="url(#${id}-b)"/>`;
-    s += `<rect class="a-flash" style="--t:8s" width="1600" height="900" fill="#dfe6ff"/>`;
+    
     return s;
   };
 

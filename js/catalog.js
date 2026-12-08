@@ -106,6 +106,7 @@
     : (ARTS[t.id] = t.art, `<div class="art" data-art="${t.id}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}"></div>`);
   const hydrate = (a) => { if (a.dataset.art && !a.firstElementChild) a.innerHTML = A.svg(ARTS[a.dataset.art], a.dataset.art); };
   const liven = (a) => { hydrate(a); a.classList.add('is-live'); };
+  const LITE = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)').matches;
   const ratingChip = (r) => `<span class="rating rating--${r}" title="${esc(D.RATING[r] || '')}">${r}</span>`;
   const metaLine = (t) => {
     const parts = [t.year, t.type === 'series' ? `${t.seasons} temporada` : fmtRun(t.runtime)];
@@ -293,7 +294,7 @@
 
     mainEl.innerHTML = `
       <section class="hero" data-hero>
-        <div class="hero__slides">${heroIds.map((id, i) => `<div class="hero__slide ${i === 0 ? 'is-active' : ''}" data-i="${i}">${art(BY[id], true)}</div>`).join('')}</div>
+        <div class="hero__slides">${heroIds.map((id, i) => `<div class="hero__slide ${i === 0 ? 'is-active' : ''}" data-i="${i}">${art(BY[id], i === 0)}</div>`).join('')}</div>
         <div class="hero__shade"></div>
         <div class="hero__content" data-id="${heroIds[0]}"></div>
         <div class="hero__thumbs" role="tablist" aria-label="Destaques">
@@ -311,7 +312,12 @@
     if (!hero) return;
     heroIdx = (i + D.HERO.length) % D.HERO.length;
     const t = BY[D.HERO[heroIdx]];
-    $$('.hero__slide', hero).forEach(s => s.classList.toggle('is-active', +s.dataset.i === heroIdx));
+    $$('.hero__slide', hero).forEach(s => {
+      const on = +s.dataset.i === heroIdx, a = $('.art', s);
+      s.classList.toggle('is-active', on);
+      if (on) liven(a);
+      else setTimeout(() => { if (!s.classList.contains('is-active')) a.classList.remove('is-live'); }, 1400);
+    });
     $$('.hthumb', hero).forEach(b => { b.classList.remove('is-active'); });
     const th = $(`.hthumb[data-i="${heroIdx}"]`, hero);
     void th.offsetWidth;
@@ -397,11 +403,11 @@
     if (io) io.disconnect();
     io = new IntersectionObserver((entries) => {
       for (const e of entries) {
-        if (e.target.classList.contains('art')) { if (e.isIntersecting) hydrate(e.target); e.target.classList.toggle('is-live', e.isIntersecting); }
+        if (e.target.classList.contains('art')) { if (e.isIntersecting) hydrate(e.target); if (!LITE) e.target.classList.toggle('is-live', e.isIntersecting); }
         else if (e.isIntersecting) { e.target.classList.add('is-in'); }
       }
     }, { root, rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
-    $$('.reveal, .art', mainEl).forEach(el => io.observe(el));
+    $$('.reveal, .art:not(.is-live)', mainEl).forEach(el => { if (!el.closest('.hero__slide')) io.observe(el); });
   }
 
   /* ---------------- ações ---------------- */
@@ -537,17 +543,25 @@
   });
 
   // cabeçalho sólido ao rolar + paralaxe do destaque
+  let scrolled = false, para = { x: 0, y: 0, s: 0 }, paraRaf = 0;
+  const applyPara = () => {
+    paraRaf = 0;
+    const slides = $('[data-hero] .hero__slides', mainEl);
+    if (slides) slides.style.transform = `translate3d(${(para.x * -26).toFixed(1)}px, ${(para.y * -18 + para.s).toFixed(1)}px, 0)`;
+  };
+  const queuePara = () => { if (!paraRaf) paraRaf = requestAnimationFrame(applyPara); };
   root.addEventListener('scroll', () => {
-    root.classList.toggle('is-scrolled', root.scrollTop > 30);
-    const hero = $('[data-hero]', mainEl);
-    if (hero) hero.style.setProperty('--sy', `${Math.min(root.scrollTop, 900) * 0.35}px`);
+    const s = root.scrollTop > 30;
+    if (s !== scrolled) { scrolled = s; root.classList.toggle('is-scrolled', s); }
+    if (root.scrollTop < 1000) { para.s = root.scrollTop * 0.35; queuePara(); }
   }, { passive: true });
-  root.addEventListener('pointermove', (e) => {
+  if (!LITE) root.addEventListener('pointermove', (e) => {
     const hero = e.target.closest('[data-hero]');
     if (!hero) return;
     const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    para.x = (e.clientX - r.left) / r.width - 0.5;
+    para.y = (e.clientY - r.top) / r.height - 0.5;
+    queuePara();
   });
   // ao passar sobre um cartão, as estrelas assumem a cor dele
   root.addEventListener('pointerover', (e) => {
@@ -952,12 +966,15 @@
     root.classList.remove('is-leaving');
     root.classList.remove('is-shown'); void root.offsetWidth; root.classList.add('is-shown');
     window.PV.stars.setSpeed(0.018);
+    window.PV.stars.pause(LITE);
+    scrolled = false; para = { x: 0, y: 0, s: 0 };
     setView('home');
     requestAnimationFrame(moveInk);
     setTimeout(moveInk, 400);
   }
   function close() {
     clearInterval(heroTimer);
+    window.PV.stars.pause(false);
     if (player.open) closePlayer();
     closeModal();
     if (!search.hidden) closeSearch();
