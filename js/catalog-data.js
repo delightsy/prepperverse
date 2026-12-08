@@ -1,0 +1,273 @@
+/* =========================================================
+   PREPPERVERSE — conteúdo do catálogo
+   art: motivo visual + paleta [fundo profundo, fundo médio, destaque]
+   logo: [linha pequena acima, título principal, linha abaixo]
+   ========================================================= */
+window.PV_DATA = (() => {
+  'use strict';
+
+  const RATING = {
+    L:  'Livre',
+    10: 'Não recomendado para menores de 10 anos',
+    12: 'Não recomendado para menores de 12 anos',
+    14: 'Não recomendado para menores de 14 anos',
+    16: 'Não recomendado para menores de 16 anos',
+    18: 'Não recomendado para menores de 18 anos',
+  };
+
+  const TITLES = [
+    /* ---------------- FILMES ---------------- */
+    {
+      id: 'chb2', type: 'movie', title: 'Camp Half Blood II',
+      logo: ['', 'Camp Half Blood', 'II'],
+      year: 2026, runtime: 141, rating: 12, ratingWhy: 'Violência fantasiosa, tensão',
+      genres: ['Fantasia', 'Aventura', 'Drama'], universe: 'halfblood',
+      isNew: true, original: true,
+      tagline: 'Os deuses se calaram. Os filhos responderam.',
+      synopsis: 'A barreira que protege o Acampamento Meio-Sangue começa a ruir no primeiro dia do verão, e o Olimpo, pela primeira vez, não responde. Enquanto uma profecia sussurrada pelo fogo aponta para um traidor entre os chalés, alianças viram moeda, romances viram armas e os semideuses descobrem que a guerra mais perigosa é a que acontece dentro dos próprios muros.',
+      cast: ['Manu Rios', 'Sadie Soverall', 'Maddie Phillips', 'Tyler Lawrence Gray', 'Amandla Stenberg'],
+      quotes: ['Se o Olimpo não responde, alguém aqui dentro está falando por ele.', 'Todo chalé tem um segredo. Só um deles vai nos matar.', 'Não fomos feitos para obedecer. Fomos feitos para sobreviver.'],
+      art: { motif: 'olympus', variant: 'storm', c: ['#070d24', '#33195a', '#f5b942'] },
+    },
+    {
+      id: 'chb', type: 'movie', title: 'Camp Half Blood',
+      logo: ['', 'Camp Half Blood', ''],
+      year: 2024, runtime: 128, rating: 12, ratingWhy: 'Violência fantasiosa',
+      genres: ['Fantasia', 'Aventura'], universe: 'halfblood', original: true,
+      tagline: 'Todo mito começa com uma criança esquecida.',
+      synopsis: 'Ninguém escolhe ser filho de um deus. Quando monstros saídos dos mitos gregos começam a caçá-los, um grupo de adolescentes encontra abrigo num acampamento escondido em Long Island, onde se treina com espadas, se disputa a captura da bandeira e se aprende a conviver com uma pergunta: por que nossos pais divinos nunca vieram nos buscar?',
+      cast: ['Manu Rios', 'Sadie Soverall', 'Maddie Phillips', 'Tyler Lawrence Gray', 'Amandla Stenberg'],
+      quotes: ['Bem-vindos ao único lugar do mundo onde ser estranho é o mínimo.', 'Eles nos chamam de meio-sangue. Como se metade de nós não importasse.', 'O fogo do acampamento só apaga quando alguém desiste.'],
+      art: { motif: 'olympus', variant: 'camp', c: ['#04162b', '#0d3a5c', '#ff8a2a'] },
+    },
+    {
+      id: 'melicut', type: 'movie', title: "Camp Half Blood: Meli's Cut",
+      logo: ['', 'Camp Half Blood', "Meli's Cut"],
+      year: 2026, runtime: 136, rating: 14, ratingWhy: 'Violência, temas sensíveis',
+      genres: ['Fantasia', 'Drama'], universe: 'halfblood', original: true,
+      tagline: 'A mesma história. Outra testemunha.',
+      synopsis: 'O primeiro filme da franquia, remontado pelos olhos de quem sempre ficou à margem dele. Meli\'s Cut é uma releitura autoral: cenas inéditas, uma nova narradora e um final que muda o sentido de tudo o que você achava que sabia sobre o acampamento.',
+      cast: ['Amber Midthunder'],
+      quotes: ['Vocês lembram do herói. Eu lembro de quem ficou para trás.', 'Toda lenda tem uma versão que não quiseram contar.', 'Desta vez, quem segura a câmera sou eu.'],
+      art: { motif: 'olympus', variant: 'cut', c: ['#0b0b0e', '#26262d', '#e23b4a'] },
+    },
+    {
+      id: 'hh', type: 'movie', title: 'Higgins Haven',
+      logo: ['', 'Higgins Haven', ''],
+      year: 2025, runtime: 112, rating: 18, ratingWhy: 'Violência extrema',
+      genres: ['Terror', 'Slasher', 'Suspense'], universe: 'higgins', original: true,
+      tagline: 'Alguns lugares não esquecem quem você foi.',
+      synopsis: 'Cinco amigos alugam a velha casa às margens do lago Higgins para um último fim de semana antes que a vida adulta os separe. O refúgio, porém, guarda uma memória que nenhum deles quer encarar e, à medida que os corpos aparecem, fica claro que o assassino conhece cada segredo que eles trouxeram na mala. Fugir da floresta é possível. Fugir de si mesmo, não.',
+      cast: ['Madelyn Cline', 'Savannah Lee Smith', 'Taylor Momsen', 'Rudy Pankow', 'Cha Eun-woo'],
+      quotes: ['Você também ouviu isso vindo do lago?', 'A gente jurou nunca mais voltar aqui.', 'Ele não está atrás de nós. Está atrás do que a gente fez.'],
+      art: { motif: 'lake', variant: 'night', c: ['#03080c', '#122429', '#c3262f'] },
+    },
+    {
+      id: 'crimson', type: 'movie', title: 'Crimson Circle',
+      logo: ['', 'Crimson Circle', ''],
+      year: 2025, runtime: 124, rating: 16, ratingWhy: 'Violência, conteúdo perturbador',
+      genres: ['Fantasia sombria', 'Sobrenatural', 'Suspense'], universe: 'terror', original: true,
+      tagline: 'Todo poder cobra seu preço em vermelho.',
+      synopsis: 'Numa cidade portuária coberta de névoa, um coven mantém há séculos um pacto escrito em sangue: a cada geração, um herdeiro é oferecido ao círculo. Quando a bruxa mais jovem se recusa a cumprir o ritual, desperta um poder que nem as mais antigas sabem nomear, e o círculo que as protegia passa a caçá-la.',
+      cast: ['Anya Taylor-Joy'],
+      quotes: ['O círculo não perdoa. O círculo lembra.', 'Elas me ensinaram a obedecer. O sangue me ensinou o resto.', 'Se eu quebrar o pacto, quebro todas nós.'],
+      art: { motif: 'sigil', c: ['#110209', '#3d0817', '#ff3355'] },
+    },
+    {
+      id: 'got5', type: 'movie', title: 'Game of Thrones: Tales of Five Kings',
+      logo: ['Game of Thrones', 'Tales of Five Kings', ''],
+      year: 2026, runtime: 164, rating: 16, ratingWhy: 'Violência, sexo, linguagem imprópria',
+      genres: ['Fantasia épica', 'Drama', 'Guerra'], universe: 'westeros',
+      tagline: 'Cinco coroas. Um único trono.',
+      synopsis: 'Um rei morre sem herdeiro e Westeros se parte em cinco. Cinco pretendentes, cinco estandartes e uma única cadeira de ferro. Neste conto independente, que segue as regras do mundo que você conhece mas não depende dele, juramentos se desfazem em casamentos, banquetes viram emboscadas e todos aprendem a lição mais antiga do reino: no jogo dos tronos, você vence ou morre.',
+      cast: ['Daniel Sharman', 'Deva Cassel', 'Arnas Fedaravičius'],
+      quotes: ['Uma coroa pesa menos que a cabeça que a usa.', 'Cinco reis. O inverno só precisa de um.', 'Lealdade é só a traição que ainda não teve oportunidade.'],
+      art: { motif: 'crown', c: ['#09090c', '#2a2930', '#c9a45c'] },
+    },
+    {
+      id: 'odessa', type: 'movie', title: 'Project Odessa',
+      logo: ['', 'Project Odessa', ''],
+      year: 2026, runtime: 118, rating: 14, ratingWhy: 'Violência, tensão',
+      genres: ['Ficção científica', 'Suspense', 'Mistério'], universe: 'odessa', original: true,
+      tagline: 'Eles não querem curar você. Querem ver até onde você vai.',
+      synopsis: 'Crianças com habilidades incomuns desaparecem de casa e acordam em Odessa, um complexo subterrâneo onde cientistas sem rosto medem os limites da mente humana. Para fugir, elas precisam confiar umas nas outras e em poderes que crescem mais rápido do que conseguem controlar. Do lado de fora, ninguém está procurando por elas.',
+      cast: ['Mckenna Grace', 'Clara Stack', 'Diesel La Torraca', 'Mason Thames', 'Sophia Lillis'],
+      quotes: ['Sujeito sete, responda: você sente quando eles mentem?', 'Se a porta não abre, a gente abre por dentro da cabeça.', 'Eles contam a gente por números. Eu sei o nome de todo mundo.'],
+      art: { motif: 'lab', c: ['#03111a', '#06303b', '#5ef2e5'] },
+    },
+    {
+      id: 'hotel', type: 'movie', title: 'Hotel',
+      logo: ['', 'Hotel', ''],
+      year: 2026, runtime: 116, rating: 14, ratingWhy: 'Temas sensíveis, linguagem imprópria',
+      genres: ['Suspense psicológico', 'Mistério', 'Drama'], universe: 'originais', original: true,
+      tagline: 'Check-in obrigatório. Check-out indisponível.',
+      synopsis: 'Onde eles estão? Por que estão lá? Um grupo de adultos disfuncionais acorda em quartos de um hotel art déco impecável, sem lembrar como chegou. O concierge sorri, o café está sempre servido e toda porta de saída leva de volta ao mesmo saguão. Entre jantares tensos e confissões forçadas, eles começam a desconfiar de que estão sendo observados, e avaliados.',
+      cast: ['Paris Hilton', 'Sophie Thatcher', 'Timothée Chalamet', 'Sofia Carson'],
+      quotes: ['Sua estadia foi estendida por tempo indeterminado.', 'Ninguém aqui é hóspede. A gente é a atração.', 'O quarto sete estava vazio ontem. Hoje tem alguém lá dentro.'],
+      art: { motif: 'deco', c: ['#0d1c17', '#1b392e', '#e7c77a'] },
+    },
+
+    /* ---------------- SÉRIES ---------------- */
+    {
+      id: 'possession', type: 'series', title: 'Possession',
+      logo: ['', 'Possession', ''],
+      year: 2025, seasons: 1, rating: 18, ratingWhy: 'Violência, conteúdo perturbador',
+      genres: ['Terror', 'Sobrenatural', 'Drama'], universe: 'terror', original: true,
+      tagline: 'A terra é deles. A casa, não.',
+      synopsis: 'Na fazenda Harlow, as vacas param de dar leite, o rádio da cozinha sintoniza a voz de parentes mortos e a filha caçula começa a desenhar alguém que só ela consegue ver. Uma família rural luta para proteger a única coisa que lhe resta, mesmo que algo dentro da casa também a reivindique.',
+      cast: ['Wolfgang Novogratz', 'Henry Cavill', 'Emily Blunt', 'Nicholas Alexander Chavez', 'Christian Serratos', 'Violet Brinson', 'Sydney Sweeney'],
+      quotes: ['Mãe, ele disse que morava aqui antes da gente.', 'Não é o vento. O vento não chama ninguém pelo nome.', 'Essa terra foi comprada. Nunca foi vendida.'],
+      episodes: [
+        ['O leite azedo', 'Os animais pressentem antes da família.'],
+        ['Frequência', 'O rádio da cozinha sintoniza uma voz que não deveria existir.'],
+        ['Os desenhos de June', 'A caçula apresenta seu novo amigo.'],
+        ['Colheita', 'Um vizinho insiste para que vendam a terra. Rápido.'],
+        ['Água benta', 'O padre da cidade aceita visitar a fazenda, mas não passa da porteira.'],
+        ['O que nos pertence', 'A família decide ficar e descobre o custo disso.'],
+      ],
+      art: { motif: 'farm', c: ['#0a110b', '#3a4628', '#d8e07a'] },
+    },
+    {
+      id: 'melody', type: 'series', title: 'Melody of the Forest',
+      logo: ['', 'Melody', 'of the Forest'],
+      year: 2026, seasons: 1, rating: 16, ratingWhy: 'Violência, tensão',
+      genres: ['Terror', 'Suspense', 'Mistério'], universe: 'terror', original: true,
+      tagline: 'Quem escuta até o fim não volta igual.',
+      synopsis: 'Uma viagem de carro entre amigos termina numa trilha que não aparece no GPS. Na floresta, uma melodia antiga ecoa entre as árvores sempre à mesma hora, e quem a escuta por inteiro nunca mais volta o mesmo. Um terror sobre culpa, amizade e o som que existe entre um silêncio e outro.',
+      cast: ['David Corenswet', 'Kristen Stewart', 'Sydney Sweeney', 'Bill Skarsgård', 'Carson MacCormac'],
+      quotes: ['Vocês estão ouvindo? Ela começou de novo.', 'Não cantem junto. Por favor, não cantem junto.', 'A floresta não está em silêncio. Ela está esperando.'],
+      episodes: [
+        ['Fora do mapa', 'O atalho prometia economizar duas horas.'],
+        ['A primeira nota', 'Às 3h17, a floresta começa a cantar.'],
+        ['Eco', 'Um deles responde à melodia, e algo responde de volta.'],
+        ['Partitura', 'Um diário antigo revela quem compôs a canção.'],
+        ['Silêncio', 'Para sobreviver, eles precisam parar de ouvir uns aos outros.'],
+        ['Coda', 'Toda música termina. A questão é quem ainda estará lá.'],
+      ],
+      art: { motif: 'forest', c: ['#05130e', '#0f3227', '#9ef0c8'] },
+    },
+    {
+      id: 'scream', type: 'series', title: 'Scream',
+      logo: ['', 'Scream', ''],
+      year: 2025, seasons: 1, rating: 18, ratingWhy: 'Violência extrema',
+      genres: ['Terror', 'Slasher', 'Mistério'], universe: 'terror',
+      tagline: 'Atenda. Ele já sabe onde você está.',
+      synopsis: 'Um homicídio brutal numa cidade universitária desperta um assassino mascarado que telefona para as vítimas antes de atacar. Para sobreviver, um grupo de jovens precisa descobrir quem está por trás da máscara, sabendo que as regras dos filmes de terror talvez sejam a única coisa que ainda funciona.',
+      cast: ['Margaret Qualley', 'Mikey Madison', 'Lorenzo Zurzolo'],
+      quotes: ['Qual é o seu filme de terror favorito?', 'Regra número um: nunca diga "eu já volto".', 'Todo mundo é suspeito. Inclusive você.'],
+      episodes: [
+        ['Quem está falando?', 'Uma ligação, uma pergunta e a primeira vítima.'],
+        ['Regra número um', 'O grupo cria um manual de sobrevivência.'],
+        ['Suspeitos', 'Cada álibi abre um buraco novo.'],
+        ['Corte final', 'Uma festa no campus vira armadilha.'],
+        ['Sem sinal', 'A cidade inteira fica sem telefone, menos ele.'],
+        ['Desmascarado', 'A verdade estava na primeira cena.'],
+      ],
+      art: { motif: 'slash', c: ['#0a0a0b', '#1b1b1f', '#e01b2f'] },
+    },
+    {
+      id: 'runeterra', type: 'series', title: 'Runeterra',
+      logo: ['', 'Runeterra', 'A Dinastia de Noxus'],
+      year: 2026, seasons: 1, rating: 14, ratingWhy: 'Violência',
+      genres: ['Animação', 'Fantasia épica', 'Ação'], universe: 'runeterra', original: true,
+      tagline: 'Em Noxus, a força é a única herança.',
+      synopsis: 'Sob o estandarte de Noxus, um império que acredita que o poder é a única virtude, três herdeiros disputam o trono de uma dinastia erguida sobre conquistas. Entre arenas, conselhos de guerra e magias proibidas, eles aprendem que governar Noxus é, antes de tudo, sobreviver a ela.',
+      cast: ['Elenco de vozes original'],
+      quotes: ['Noxus não pergunta de onde você veio. Pergunta o que você venceu.', 'Um império não se herda. Se toma.', 'Fraqueza é a única traição que Noxus não perdoa.'],
+      episodes: [
+        ['A força é tudo', 'O imperador cai, e a sucessão começa na arena.'],
+        ['Arena de sangue', 'O primeiro herdeiro prova seu valor diante da multidão.'],
+        ['O Conselho Trifário', 'Política em Noxus é guerra com outro nome.'],
+        ['Magia proibida', 'Uma aliança com a Rosa Negra cobra seu preço.'],
+        ['Herdeiros', 'Irmãos de sangue, rivais por escolha.'],
+        ['Coroa de ferro', 'Só um sai do salão do trono.'],
+      ],
+      art: { motif: 'noxus', c: ['#0c0305', '#390a10', '#e2452f'] },
+    },
+    {
+      id: 'cassino', type: 'series', title: 'Cassino',
+      logo: ['', 'Cassino', ''],
+      year: 2025, seasons: 1, rating: 16, ratingWhy: 'Violência, drogas, linguagem imprópria',
+      genres: ['Drama', 'Crime', 'Suspense'], universe: 'originais', original: true,
+      tagline: 'A casa sempre cobra.',
+      synopsis: 'Numa cidade onde as luzes nunca se apagam, uma crupiê ambiciosa e a herdeira de um império do jogo travam uma guerra silenciosa pelo controle do Cassino Imperial. Entre fichas marcadas, dívidas impagáveis e políticos comprados, cada aposta tem um preço, e a máfia nunca esquece um calote.',
+      cast: ['Eiza González', 'Alinne Moraes'],
+      quotes: ['Aqui ninguém ganha. Alguns só perdem mais devagar.', 'Toda ficha nesta mesa tem um dono. E não é você.', 'Aposte o que quiser. Só não aposte em mim.'],
+      episodes: [
+        ['A casa sempre ganha', 'Uma noite de recorde termina com um corpo no estacionamento.'],
+        ['All-in', 'Uma aposta impossível muda o dono da mesa principal.'],
+        ['Fichas marcadas', 'Alguém está lavando dinheiro pelas roletas.'],
+        ['Lavagem', 'O prefeito tem uma dívida, e o cassino tem a lista.'],
+        ['Blefe', 'Duas mulheres, uma mesa e nenhuma carta à vista.'],
+        ['Roleta-russa', 'A última rodada não aceita desistências.'],
+      ],
+      art: { motif: 'roulette', c: ['#03120b', '#0c3a24', '#e8c35b'] },
+    },
+    {
+      id: 'exit51', type: 'series', title: 'Exit 51',
+      logo: ['', 'Exit 51', ''],
+      year: 2024, seasons: 1, rating: 14, ratingWhy: 'Tensão, temas sensíveis',
+      genres: ['Ficção científica', 'Mistério', 'Suspense'], universe: 'originais',
+      leaving: '2026-12-31',
+      tagline: 'A pesquisa nunca foi sobre o deserto.',
+      synopsis: 'Uma turma de estudantes parte para uma pesquisa de campo no deserto, na altura da saída 51 da rodovia. Os instrumentos falham, os dias se repetem e as anotações começam a aparecer escritas com a letra deles mesmos. Aos poucos, eles entendem que a amostra sob análise são eles.',
+      cast: ['Lisa', 'Calam Lynch', 'Becky G'],
+      quotes: ['Essa é a minha letra. Mas eu não escrevi isso.', 'Hoje é terça. Ontem também foi.', 'Quem está fazendo a pesquisa, afinal?'],
+      episodes: [
+        ['Saída 51', 'A van para onde o mapa termina.'],
+        ['Leituras erradas', 'Os sensores registram sete pessoas. Eles são seis.'],
+        ['Déjà-vu', 'O mesmo dia, com uma diferença pequena e terrível.'],
+        ['Caderno de campo', 'As anotações chegam antes dos acontecimentos.'],
+        ['Amostra', 'Alguém do grupo sabia desde o começo.'],
+        ['Controle', 'Do outro lado do vidro, alguém toma notas.'],
+      ],
+      art: { motif: 'desert', c: ['#190c06', '#7a3412', '#ffb35c'] },
+    },
+  ];
+
+  const SOON = [
+    { id: 'chbxmas', title: 'Camp Half Blood: A Christmas Tale', logo: ['', 'Camp Half Blood', 'A Christmas Tale'], type: 'movie', date: '2026-12-20', universe: 'halfblood', genres: ['Fantasia', 'Família'],
+      blurb: 'O Olimpo fecha para as festas, o acampamento fica coberto de neve e alguém deixa embaixo da árvore um presente que nunca deveria ter sido aberto.',
+      art: { motif: 'olympus', variant: 'snow', c: ['#06192a', '#0e3b39', '#ffd56b'] } },
+    { id: 'hhwinter', title: 'Higgins Haven: The Winter Chapter', logo: ['Higgins Haven', 'The Winter Chapter', ''], type: 'movie', date: '2027-01-16', universe: 'higgins', genres: ['Terror', 'Slasher'],
+      blurb: 'O lago congelou. O que estava no fundo, não. Os sobreviventes voltam no inverno para enterrar o passado e descobrem que o gelo guarda bem os segredos.',
+      art: { motif: 'lake', variant: 'winter', c: ['#040e18', '#183150', '#cfe8ff'] } },
+    { id: 'targaryen', title: 'Game of Thrones: Targaryen Dynasty', logo: ['Game of Thrones', 'Targaryen Dynasty', ''], type: 'series', date: '2027-02-12', universe: 'westeros', genres: ['Fantasia épica', 'Drama'],
+      blurb: 'Fogo e sangue antes da queda: a ascensão, o auge e as primeiras rachaduras da casa que domou dragões e acreditou que nada poderia queimá-la.',
+      art: { motif: 'crown', variant: 'flame', c: ['#0a0204', '#3a0508', '#ff5a2a'] } },
+    { id: 'scream2', title: 'Scream II', logo: ['', 'Scream', 'II'], type: 'series', date: '2027-03-05', universe: 'terror', genres: ['Terror', 'Slasher'],
+      blurb: 'Nova cidade. Mesmas regras. Ele ainda está ligando, e agora sabe que você conhece o roteiro.',
+      art: { motif: 'slash', variant: 'two', c: ['#0a0a0a', '#2a0a0d', '#ff2b3d'] } },
+    { id: 'hungergames', title: 'Hunger Games: Snow Lands on Top', logo: ['Hunger Games', 'Snow Lands on Top', ''], type: 'movie', date: '2027-03-26', universe: 'originais', genres: ['Ficção científica', 'Drama'],
+      blurb: 'Antes de ser presidente, ele era um garoto faminto num império em ruínas. A história de como Coriolanus Snow aprendeu que, em Panem, a neve sempre cai por cima.',
+      art: { motif: 'arena', c: ['#0c0d12', '#2a2e3a', '#f3f1ea'] } },
+    { id: 'dnd', title: 'Dungeons & Dragons', logo: ['', 'Dungeons', '& Dragons'], type: 'movie', date: '2027-05-07', universe: 'originais', genres: ['Fantasia', 'Aventura', 'Comédia'],
+      blurb: 'Role os dados: um grupo improvável de aventureiros, um mapa errado e um dragão que não esqueceu quem o acordou.',
+      art: { motif: 'dice', c: ['#0f0615', '#3a1450', '#c084fc'] } },
+    { id: 'supernatural', title: 'Supernatural', logo: ['', 'Supernatural', ''], type: 'series', date: '2027-06-18', universe: 'terror', genres: ['Sobrenatural', 'Drama', 'Ação'],
+      blurb: 'Dois irmãos, um carro antigo e a estrada que leva a tudo aquilo que a humanidade jurou ser lenda.',
+      art: { motif: 'road', c: ['#090706', '#2b1d11', '#f2a33a'] } },
+    { id: 'godsmonsters', title: 'Gods & Monsters', logo: ['', 'Gods', '& Monsters'], type: 'series', date: '2027-08-13', universe: 'halfblood', genres: ['Fantasia', 'Drama'],
+      blurb: 'No Olimpo, a fronteira entre o divino e o monstruoso depende apenas de quem conta a história. Uma série sobre os mitos vistos pelo lado de quem perdeu.',
+      art: { motif: 'olympus', variant: 'marble', c: ['#141418', '#3a3a44', '#e9e4d8'] } },
+  ];
+
+  const UNIVERSES = [
+    { id: 'halfblood', name: 'Half-Blood', line: 'Semideuses, profecias e o acampamento', art: { motif: 'olympus', variant: 'camp', c: ['#04162b', '#0d3a5c', '#ff8a2a'] } },
+    { id: 'westeros', name: 'Westeros', line: 'Coroas, juramentos e traições', art: { motif: 'crown', c: ['#09090c', '#2a2930', '#c9a45c'] } },
+    { id: 'higgins', name: 'Higgins Haven', line: 'O lago lembra de tudo', art: { motif: 'lake', variant: 'night', c: ['#03080c', '#122429', '#c3262f'] } },
+    { id: 'terror', name: 'Para não dormir', line: 'Terror, slashers e o sobrenatural', art: { motif: 'sigil', c: ['#110209', '#3d0817', '#ff3355'] } },
+    { id: 'runeterra', name: 'Runeterra', line: 'A dinastia de Noxus', art: { motif: 'noxus', c: ['#0c0305', '#390a10', '#e2452f'] } },
+    { id: 'originais', name: 'Originais', line: 'Só no Prepperverse', art: { motif: 'deco', c: ['#0d1c17', '#1b392e', '#e7c77a'] } },
+  ];
+
+  // episódios ficam com duração e o número para o player
+  TITLES.filter(t => t.type === 'series').forEach(t => {
+    t.episodes = t.episodes.map(([name, line], i) => ({ n: i + 1, name, line, runtime: 44 + ((i * 7 + t.id.length) % 14) }));
+  });
+
+  const TOP10 = ['chb2', 'possession', 'hh', 'got5', 'crimson', 'melody', 'odessa', 'scream', 'chb', 'cassino'];
+  const HERO = ['chb2', 'crimson', 'possession', 'got5', 'odessa'];
+
+  return { TITLES, SOON, UNIVERSES, TOP10, HERO, RATING };
+})();

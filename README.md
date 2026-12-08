@@ -9,13 +9,26 @@ python3 -m http.server 8000
 # abra http://localhost:8000
 ```
 
-Dica: `http://localhost:8000/#perfis` pula a intro.
+Atalhos: `#perfis` pula a intro; `#catalogo` abre direto no catálogo com o primeiro perfil.
 
 ## Fluxo
 
 1. **Intro "Prepperverse Original"**: linha de luz, letreiro saindo do desfoque, "ORIGINAL", brilho que atravessa as letras e um flash ao final. Pode ser pulada com o botão, Enter, Espaço ou Esc.
 2. **Quem está assistindo?**: perfis com cor própria; o fundo (estrelas, aurora e spotlight) assume a cor do perfil em foco.
 3. **Boas-vindas** depois de escolher um perfil.
+4. **Catálogo**: destaque rotativo (Camp Half Blood II como lançamento), fileiras, Top 10, universos,
+   Filmes, Séries, Em breve (com lembretes), Minha lista, busca (`/`), detalhes com episódios e extras,
+   e um player simulado com legendas, avançar/voltar e próximo episódio.
+
+## Catálogo
+
+- `js/catalog-data.js`: títulos, sinopses, elenco, episódios e datas de estreia.
+- `js/catalog-art.js`: artes animadas em SVG geradas para cada título (provisórias até chegarem as mídias).
+- `js/catalog.js`: interface e interações.
+- `css/catalog.css`: visual do catálogo.
+
+O progresso, a lista, os lembretes e as curtidas ficam salvos por perfil no `localStorage`
+(chave `prepperverse.catalog.<perfil>.v1`).
 
 ## Ícones dos perfis
 

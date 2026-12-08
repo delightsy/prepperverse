@@ -216,7 +216,7 @@
 
     function start(cb) {
       onDone = cb;
-      if (reduceMotion || location.hash === '#perfis') {
+      if (reduceMotion || location.hash === '#perfis' || location.hash === '#catalogo') {
         el.hidden = true; ended = true; cb();
         return;
       }
@@ -448,10 +448,10 @@
       }, 1750);
     }
 
-    function show() {
+    function show(manage = false) {
       document.body.className = 'on-profiles';
       setAccent(BRAND_BLUE);
-      setManaging(false);
+      setManaging(!!manage);
       render();
       el.hidden = false;
       el.classList.remove('is-entering');
@@ -601,9 +601,19 @@
       el.hidden = false;
       // reinicia as animações de entrada
       [...el.children].forEach(c => { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; });
+      // depois da saudação, o universo abre: catálogo
+      clearTimeout(show.t);
+      show.t = setTimeout(() => {
+        if (el.hidden) return;
+        fireSweep();
+        stars.burst(1.4, 0.018, 380);
+        el.classList.add('is-out');
+        setTimeout(() => { el.hidden = true; el.classList.remove('is-out'); window.PV.catalog.open(p); }, 420);
+      }, 2600);
     }
 
     $('.welcome__back', el).addEventListener('click', () => {
+      clearTimeout(show.t);
       el.hidden = true;
       fireSweep();
       profilesView.show();
@@ -616,5 +626,16 @@
      Fluxo
      --------------------------------------------------------- */
   profilesView.onSelect(p => welcome.show(p));
-  intro.start(() => profilesView.show());
+
+  // API compartilhada com o catálogo (js/catalog.js)
+  window.PV = {
+    stars, setAccent, fireSweep,
+    avatarMarkup: profilesView.avatarMarkup,
+    profiles: () => profilesView.list,
+    showProfiles: (manage) => profilesView.show(manage),
+  };
+
+  // #catalogo abre direto no catálogo com o primeiro perfil (útil para testes)
+  if (location.hash === '#catalogo') intro.start(() => { const go = () => window.PV.catalog.open(profilesView.list[0]); window.PV.catalog ? go() : window.addEventListener('DOMContentLoaded', go, { once: true }); });
+  else intro.start(() => profilesView.show());
 })();
