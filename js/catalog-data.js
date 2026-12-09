@@ -396,5 +396,11 @@ window.PV_DATA = (() => {
   const TOP10 = ['chb2', 'possession', 'hh', 'got5', 'crimson', 'melody', 'odessa', 'scream', 'chb', 'cassino'];
   const HERO = ['chb2', 'crimson', 'possession', 'got5', 'odessa'];
 
-  return { TITLES, SOON, STUDIOS, TOP10, HERO, RATING };
+  // capas pintadas em assets/covers/<id>.webp (e sm/ para os cards); sem a imagem, cai no desenho vetorial
+  const COVERS = ['chb2', 'chb', 'melicut', 'hh', 'crimson', 'got5', 'odessa', 'hotel', 'possession', 'melody', 'scream', 'runeterra', 'cassino', 'exit51', 'ahs', 'cursedfate', 'elite', 'moonchildrens', 'genv', 'genv2',
+    'chbxmas', 'hhwinter', 'targaryen', 'scream2', 'hungergames', 'dnd', 'supernatural', 'godsmonsters',
+    'u_kendall', 'u_meliplus', 'u_excalibur', 'u_pamazon', 'u_a25', 'u_partners'];
+  const COVER_V = 202612091255;
+
+  return { TITLES, SOON, STUDIOS, TOP10, HERO, RATING, COVERS, COVER_V };
 })();

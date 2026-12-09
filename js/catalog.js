@@ -102,9 +102,18 @@
   /* ---------------- pedaços de interface ---------------- */
   const ARTS = {};
   // A arte só é desenhada quando chega perto da tela (centenas de SVGs animados de uma vez travariam a abertura)
-  const art = (t, live = false) => live
-    ? `<div class="art is-live">${A.svg(t.art, t.id)}</div>`
-    : (ARTS[t.id] = t.art, `<div class="art" data-art="${t.id}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}"></div>`);
+  // capas pintadas (assets/covers): quando existe, a imagem substitui o desenho vetorial
+  const COVERS = new Set(D.COVERS || []);
+  const coverImg = (k, big) => big
+    ? `<img class="art__img" alt="" decoding="async" fetchpriority="high" src="assets/covers/${k}.webp?v=${D.COVER_V}">`
+    : `<img class="art__img" alt="" decoding="async" loading="lazy" src="assets/covers/sm/${k}.webp?v=${D.COVER_V}" srcset="assets/covers/sm/${k}.webp?v=${D.COVER_V} 640w, assets/covers/${k}.webp?v=${D.COVER_V} 1600w" sizes="(max-width: 760px) 72vw, 26vw">`;
+  const art = (t, live = false) => {
+    const k = t.cover || t.id;
+    if (COVERS.has(k)) return `<div class="art art--cover ${live ? 'is-live' : ''}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}">${coverImg(k, live)}</div>`;
+    return live
+      ? `<div class="art is-live">${A.svg(t.art, t.id)}</div>`
+      : (ARTS[t.id] = t.art, `<div class="art" data-art="${t.id}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}"></div>`);
+  };
   const LITE = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)').matches;
   A.lite = LITE;
   // inline = SVG vivo (animado); senão, uma <img> que o navegador desenha uma vez só e reaproveita ao rolar
@@ -118,7 +127,7 @@
   // temporadas (Gen V tem duas; o resto, uma)
   const epTag = (ep) => `T${ep.s || 1}:E${ep.sn || ep.n}`;
   const seasonOf = (t, n = 1) => (t.seasonList && t.seasonList[n - 1]) || { n: 1, art: t.art, tagline: t.tagline, synopsis: t.synopsis || t.blurb, quotes: t.quotes };
-  const artOf = (t, S) => ({ ...t, art: S.art, id: S.n === 1 ? t.id : `${t.id}s${S.n}` });
+  const artOf = (t, S) => ({ ...t, art: S.art, id: S.n === 1 ? t.id : `${t.id}s${S.n}`, cover: S.n === 1 ? t.id : `${t.id}${S.n}` });
   const ratingChip = (r) => `<span class="rating rating--${r}" title="${esc(D.RATING[r] || '')}">${r}</span>`;
   const metaLine = (t) => {
     const parts = [t.year, t.type === 'series' ? `${t.seasons} temporada${t.seasons > 1 ? 's' : ''}` : fmtRun(t.runtime)];
@@ -287,7 +296,7 @@
         ${t.isNew ? `<span class="badge badge--new">${t.newSeason ? 'Nova temporada' : 'Novo'}</span><span class="badge badge--plain">Lançamento</span>` : ''}
         ${!t.isNew && t.type === 'series' ? '<span class="badge badge--plain">Série</span>' : ''}
       </div>
-      <div class="hero__logo">${A.logo(t, 'tlogo--hero')}</div>
+      <div class="hero__logo">${A.xlogo(t, 'xlogo--hero')}</div>
       <p class="hero__tag">${esc(t.tagline)}</p>
       <div class="hero__meta">${metaLine(t)}<i></i><span>${esc(t.genres.join(', '))}</span><span class="q">4K</span><span class="q">Dolby Atmos</span></div>
       <p class="hero__syn">${esc(t.synopsis)}</p>
@@ -314,7 +323,7 @@
       continueIds.length ? row(`Continuar assistindo como ${profile.name}`, continueIds.map(id => card(BY[id], { progress: true, remove: true })).join(''), { cls: 'row--continue' }) : '',
       row('Lançamentos e novidades', ['genv', 'chb2', 'cursedfate', 'moonchildrens', 'ahs', 'elite', 'melicut', 'odessa', 'hotel', 'runeterra', 'exit51'].map(id => card(BY[id])).join('')),
       `<section class="row reveal row--uni"><header class="row__head"><h2>Estúdios</h2><span class="row__sub">As casas por trás das histórias</span></header>
-        <div class="unis">${D.STUDIOS.map((u, i) => `<button class="uni uni--${u.id}" data-act="uni" data-uni="${u.id}" style="--k:${u.art.c[2]};--i:${i}">${art({ art: u.art, id: 'u' + u.id })}<span class="uni__name">${esc(u.name)}</span><span class="uni__line">${ALL.filter(t => inStudio(t, u.id)).length} títulos · ${esc(u.line)}</span></button>`).join('')}</div></section>`,
+        <div class="unis">${D.STUDIOS.map((u, i) => `<button class="uni uni--${u.id}" data-act="uni" data-uni="${u.id}" style="--k:${u.art.c[2]};--i:${i}">${art({ art: u.art, id: 'u' + u.id, cover: 'u_' + u.id })}<span class="uni__name">${esc(u.name)}</span><span class="uni__line">${ALL.filter(t => inStudio(t, u.id)).length} títulos · ${esc(u.line)}</span></button>`).join('')}</div></section>`,
       row('Top 10 hoje no Prepperverse', D.TOP10.map((id, i) => `<article class="top" data-id="${id}" tabindex="0" style="--k:${BY[id].art.c[2]};--i:${i}"><span class="top__n">${i + 1}</span><div class="top__poster">${art(BY[id])}<div class="card__seal">${seal(BY[id])}</div><div class="card__logo">${A.logo(BY[id])}</div></div></article>`).join(''), { cls: 'row--top' }),
       row(`Escolhas para ${profile.name}`, picks.map(t => card(t)).join(''), { sub: 'Com base no que você assiste' }),
       row('Filmes', movies.map(t => card(t)).join('')),
@@ -424,7 +433,7 @@
     const u = STUDIO[uid] || D.STUDIOS[0];
     const uniq = ALL.filter(t => inStudio(t, u.id));
     mainEl.innerHTML = `
-      <section class="ubanner" style="--k:${u.art.c[2]}">${art({ art: u.art, id: 'ub' + uid }, true)}<div class="ubanner__shade"></div>
+      <section class="ubanner" style="--k:${u.art.c[2]}">${art({ art: u.art, id: 'ub' + uid, cover: 'u_' + uid }, true)}<div class="ubanner__shade"></div>
         <div class="ubanner__txt"><p class="ubanner__kick">${u.id === 'partners' ? 'Coproduções' : 'Estúdio'}</p><h1>${esc(u.name)}</h1><p>${esc(u.line)} · ${uniq.length} títulos</p></div></section>
       <section class="page page--tight"><div class="grid">${uniq.map((t, i) => `<div class="grid__cell reveal" style="--i:${i}">${card(t, { progress: true })}</div>`).join('')}</div></section>`;
   }
@@ -685,7 +694,7 @@
         <header class="cmodal__hero"><div class="cmodal__layer">${art(artOf(t, S), true)}</div><div class="cmodal__shade"></div>
           <div class="cmodal__head">
             <div class="hero__badges">${t.studios && t.studios.length ? seal(t, 'seal--lg') : t.original ? '<span class="badge badge--orig">Original Prepperverse</span>' : ''}${partnerBadge(t)}${t.isNew ? `<span class="badge badge--new">${t.newSeason ? 'Nova temporada' : 'Novo'}</span>` : ''}${t.soon ? `<span class="badge badge--soon">${esc(inDays(daysUntil(t.date)))}</span>` : ''}${t.leaving ? `<span class="badge badge--leaving">Sai em ${daysUntil(t.leaving)} dias</span>` : ''}</div>
-            ${A.logo(t, 'tlogo--modal')}
+            ${A.xlogo(t, 'xlogo--modal')}
             <div class="hero__actions">
               ${t.soon
                 ? `<button class="hbtn hbtn--primary cbtn--bell ${st.reminders.includes(id) ? 'is-on' : ''}" data-act="remind"><span class="hbtn__ico">${ICON.bell}</span><span class="hbtn__txt">${st.reminders.includes(id) ? 'Lembrete ativo' : 'Lembrar-me'}</span></button>`
@@ -755,7 +764,7 @@
         const cur = p && p.e === ep.n, done = p && p.e > ep.n;
         return `<button class="ep ${cur ? 'is-cur' : ''}" data-act="ep" data-ep="${ep.n}" style="--i:${i}">
           <span class="ep__n">${ep.sn || ep.n}</span>
-          <span class="ep__thumb">${art({ art: S.art, id: t.id + ep.n })}<span class="ep__play">${ICON.play}</span>${cur || done ? `<span class="ep__bar"><span style="width:${done ? 100 : Math.round(p.p * 100)}%"></span></span>` : ''}</span>
+          <span class="ep__thumb">${art({ art: S.art, id: t.id + ep.n, cover: artOf(t, S).cover })}<span class="ep__play">${ICON.play}</span>${cur || done ? `<span class="ep__bar"><span style="width:${done ? 100 : Math.round(p.p * 100)}%"></span></span>` : ''}</span>
           <span class="ep__txt"><b>${esc(ep.name)}</b><span>${esc(ep.line)}</span></span>
           <span class="ep__dur">${ep.runtime} min</span></button>`;
       }).join('')}${Array.from({ length: locked }, (_, i) => {
@@ -772,7 +781,7 @@
       html = `<div class="grid grid--modal">${same.map(x => card(x)).join('')}</div>`;
     } else if (tab === 'extras') {
       const ex = [['Trailer oficial', '2 min'], ['Por trás das câmeras', '14 min'], [t.type === 'series' ? 'Recapitulando a temporada' : 'Cena estendida', '6 min']];
-      html = `<div class="extras">${ex.map(([n, d], i) => `<button class="extra" data-act="trailer" style="--i:${i}"><span class="extra__art">${art({ art: t.art, id: t.id + 'x' + i })}<span class="ep__play">${ICON.play}</span></span><b>${esc(n)}</b><span>${d}</span></button>`).join('')}</div>`;
+      html = `<div class="extras">${ex.map(([n, d], i) => `<button class="extra" data-act="trailer" style="--i:${i}"><span class="extra__art">${art({ art: t.art, id: t.id + 'x' + i, cover: t.id })}<span class="ep__play">${ICON.play}</span></span><b>${esc(n)}</b><span>${d}</span></button>`).join('')}</div>`;
     } else {
       html = `<dl class="details">
         <div><dt>Título</dt><dd>${esc(t.title)}</dd></div>
@@ -876,7 +885,7 @@
       <div class="player__stage">${art(artOf(t, S), true)}</div>
       <div class="player__grain"></div>
       ${player.intro ? `<div class="player__intro"><div class="pintro"><span class="pintro__w">${t.studios && t.studios.length ? esc(t.studios.map(x => SEAL_NAME[x]).join(' × ')) : 'PREPPERVERSE'}</span><span class="pintro__o">ORIGINAL</span></div></div>` : ''}
-      <div class="player__title">${A.logo(t, 'tlogo--player')}</div>
+      <div class="player__title">${A.xlogo(t, 'xlogo--player')}</div>
       <p class="player__subs" aria-live="polite"></p>
       <div class="player__ui">
         <div class="player__top">

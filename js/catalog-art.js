@@ -782,15 +782,37 @@ window.PV_ART = (() => {
 
   const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+  // logo padrão: o mesmo tratamento em todo o catálogo (cards, Top 10, destaque)
   function logo(t, extra = '') {
     const [k, m, s] = t.logo || ['', t.title, ''];
-    const font = FONT[t.art.motif] || 'cinzel';
-    return `<div class="tlogo tlogo--${font} ${extra}" style="--k:${t.art.c[2]}">
+    return `<div class="tlogo tlogo--std ${extra}" style="--k:${t.art.c[2]}">
       ${k ? `<span class="tlogo__k">${esc(k)}</span>` : ''}
       <span class="tlogo__m">${esc(m)}</span>
       ${s ? `<span class="tlogo__s">${esc(s)}</span>` : ''}
     </div>`;
   }
 
-  return Object.assign(api, { svg: svgOut, logo, esc });
+  // logo individual (página do título e player): cada obra com a própria tipografia e ornamentos
+  const XL = {
+    chb: { o: '❦' }, chb2: { o: '❦' }, chbxmas: { o: '❄' },
+    melicut: { o: '♈' }, hh: {}, hhwinter: { o: '❄' }, crimson: { o: '✠' }, godsmonsters: { o: '✶' },
+    got5: { o: '⚔' }, targaryen: { o: '♛' }, odessa: { stamp: 'Confidencial · 13' }, hotel: {},
+    possession: { o: '✝' }, melody: { o: 'ᛟ ᚱ ᛉ ᚨ ᛞ' }, scream: {}, scream2: {}, runeterra: { o: '◆' },
+    cassino: { o: '♠ ♥ ♣ ♦' }, exit51: {}, ahs: { o: '✧' }, moonchildrens: { o: '☾' }, cursedfate: { o: '✦' },
+    elite: { o: '✦' }, genv: { o: '★' }, hungergames: { o: '✶' }, dnd: { o: '⚔' }, supernatural: { o: '✠' },
+  };
+  function xlogo(t, extra = '') {
+    const [k, m, s] = t.logo || ['', t.title, ''];
+    const x = XL[t.id];
+    if (!x) return logo(t, extra);
+    return `<div class="xlogo xlogo--${t.id} ${extra}" style="--k:${t.art.c[2]}" role="img" aria-label="${esc(t.title)}">
+      ${x.stamp ? `<span class="xl__stamp">${esc(x.stamp)}</span>` : ''}
+      ${k ? `<span class="xl__k">${esc(k)}</span>` : ''}
+      <span class="xl__m" data-t="${esc(m)}">${esc(m)}</span>
+      ${s ? `<span class="xl__s">${esc(s)}</span>` : ''}
+      ${x.o ? `<span class="xl__o" aria-hidden="true"><i></i><b>${x.o}</b><i></i></span>` : ''}
+    </div>`;
+  }
+
+  return Object.assign(api, { svg: svgOut, logo, xlogo, esc });
 })();
