@@ -1,7 +1,8 @@
 /* Destaque vivo: uma pintura parada que ganha vida em WebGL.
    Árvores balançam com a brisa, nuvens andam, a grama ondula, a água cintila,
    vaga-lumes piscam e as pessoas caminham devagar pela trilha.
-   Só roda no slide ativo do destaque e só enquanto ele está na tela. */
+   Só roda no slide ativo do destaque e só enquanto ele está na tela.
+   (De propósito, roda mesmo com "reduzir movimento": a cena é a capa.) */
 (() => {
   'use strict';
 
@@ -9,7 +10,9 @@
     camp: {
       size: [1673, 940],
       plate: 'assets/live/camp_plate.webp',
-      mask: 'assets/live/camp_mask.png',     // R = céu (folga até as árvores), G = copas, B = grama
+      mask: 'assets/live/camp_mask.png',     // R = céu (recorte), G = copas, B = grama
+      sky: 'assets/live/camp_sky.webp',      // faixa de nuvens que corre espelhada atrás das árvores
+      skySize: [580, 238],
       water: 'assets/live/camp_water.png',
       atlas: 'assets/live/camp_atlas.png',
       atlasSize: [100, 97],
@@ -28,8 +31,8 @@
   const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
   const FS = `
 precision highp float;
-uniform sampler2D uPlate, uMask, uWater, uAtlas;
-uniform vec2 uRes, uImg, uFocus, uAtlasSize;
+uniform sampler2D uPlate, uMask, uWater, uAtlas, uSky;
+uniform vec2 uRes, uImg, uFocus, uAtlasSize, uSkySize;
 uniform float uTime, uScale;
 uniform vec4 uSpr[2], uSprA[2];
 uniform float uSprAlpha[2];
@@ -59,29 +62,34 @@ void main(){
   // copas: cada árvore com sua fase; o topo mexe mais que a base
   float ph = noise(vec2(p.x * .006, 1.7)) * 6.2832;
   float sway = sin(t * .62 + ph) * .65 + sin(t * 1.21 + ph * 1.7) * .25 + sin(t * 2.3 + ph * 3.1) * .1;
-  d.x += m.g * 3.2 * sway * gust2;
-  d.y += m.g * .7 * sin(t * .93 + ph);
+  d.x += m.g * 7.5 * sway * gust2;
+  d.y += m.g * 1.5 * sin(t * .93 + ph);
   // folhas farfalhando
-  d += m.g * .55 * gust2 * (vec2(noise(p * .06 + t * .9), noise(p * .06 - t * .8 + 7.3)) - .5);
+  d += m.g * 1.3 * gust2 * (vec2(noise(p * .06 + t * .9), noise(p * .06 - t * .8 + 7.3)) - .5);
   // grama ondulando com a rajada
-  d.x += m.b * (.75 * sin(t * 1.5 + p.x * .02 + p.y * .07) + .55 * (gust - .5)) * gust2;
+  d.x += m.b * (1.6 * sin(t * 1.5 + p.x * .02 + p.y * .07) + 1.4 * (gust - .5)) * gust2;
+  d.y += m.b * .5 * sin(t * 1.9 + p.x * .03);
   // água cintilando
   d += wat * vec2(sin(p.y * .8 + t * 2.1) * .5 + sin(p.x * .05 - t * 1.3) * .3, sin(p.x * .13 + t * 1.6) * .25);
 
-  // nuvens: fluxo lento para a direita, sem invadir as árvores (R = folga até elas)
-  float sp = t * .035;
-  float ph0 = fract(sp), ph1 = fract(sp + .5);
-  float room = m.r * 60.;
-  vec2 warp = (vec2(noise(p * .004 + t * .03), noise(p * .004 - t * .025 + 3.1)) - .5) * 10. * m.r;
-  vec3 c0 = tex(p + d - vec2(ph0 * room, 0.) + warp * ph0);
-  vec3 c1 = tex(p + d - vec2(ph1 * room, 0.) + warp * ph1);
-  vec3 col = mix(c0, c1, abs(ph0 - .5) * 2.);
+  // nuvens: uma faixa de céu correndo para a direita (espelhada para não ter emenda) atrás das árvores
+  vec3 ground = tex(p + d);
+  float skyA = texture2D(uMask, (p + d) / uImg).r;
+  float u = (p.x - t * 9.) / uSkySize.x;
+  u = mod(u, 2.); u = u < 1. ? u : 2. - u;
+  vec2 v2 = vec2(u, clamp(p.y / uSkySize.y, 0., 1.));
+  vec3 clouds = texture2D(uSky, v2).rgb;
+  // segunda camada mais lenta, deslocada, quebra a repetição
+  float u2 = (p.x * .8 - t * 4.5 + 230.) / uSkySize.x; u2 = mod(u2, 2.); u2 = u2 < 1. ? u2 : 2. - u2;
+  clouds = mix(clouds, texture2D(uSky, vec2(u2, v2.y)).rgb, .35);
+  float k = 1. - smoothstep(170., 232., p.y);
+  vec3 sky = mix(tex(p), clouds, k);
+  vec3 col = mix(ground, sky, skyA);
 
   // sombra de nuvem passando devagar sobre o campo
-  float ground = smoothstep(500., 560., p.y);
-  float shade = noise(vec2(p.x * .0012 - t * .018, p.y * .002));
-  col *= 1. + ground * (shade - .5) * .14;
-  col *= 1. + (1. - ground) * m.r * (noise(p * .003 + vec2(t * .02, 0.)) - .5) * .06;
+  float gnd = smoothstep(480., 560., p.y);
+  float shade = noise(vec2(p.x * .0012 - t * .03, p.y * .002));
+  col *= 1. + gnd * (shade - .5) * .26;
 
   // pessoas (atlas pré-multiplicado), de trás para a frente
   for (int i = 0; i < 2; i++) {
@@ -101,16 +109,15 @@ void main(){
     vec2 c0p = vec2(a * uImg.x, mix(400., 900., b));
     c0p += vec2(sin(t * (.09 + .07 * c) + fi) * 46., cos(t * (.07 + .05 * a) + fi * 1.7) * 26. + sin(t * .5 + fi) * 6.);
     float blink = smoothstep(.35, 1., sin(t * (.55 + .5 * c) + fi * 2.4));
-    float sz = mix(1.6, 3.2, b);
+    float sz = mix(2.4, 4.4, b);
     float dd = length(p - c0p);
-    glow += vec3(1., .88, .42) * blink * (exp(-dd * dd / (sz * sz)) * .9 + exp(-dd * dd / (sz * sz * 22.)) * .22);
+    glow += vec3(1., .9, .45) * blink * (exp(-dd * dd / (sz * sz)) * 1.1 + exp(-dd * dd / (sz * sz * 22.)) * .3);
   }
   col += glow;
 
   gl_FragColor = vec4(col, 1.);
 }`;
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
   function makeRunner(canvas, sc, focus) {
@@ -133,8 +140,9 @@ void main(){
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.uniform1i(U(name), unit);
     };
-    const ready = Promise.all([sc.plate, sc.mask, sc.water, sc.atlas].map(loadImg)).then(([pl, mk, wt, at]) => {
-      texFrom(pl, 0, 'uPlate'); texFrom(mk, 1, 'uMask'); texFrom(wt, 2, 'uWater'); texFrom(at, 3, 'uAtlas', true);
+    const ready = Promise.all([sc.plate, sc.mask, sc.water, sc.atlas, sc.sky].map(loadImg)).then(([pl, mk, wt, at, sk]) => {
+      texFrom(pl, 0, 'uPlate'); texFrom(mk, 1, 'uMask'); texFrom(wt, 2, 'uWater'); texFrom(at, 3, 'uAtlas', true); texFrom(sk, 4, 'uSky');
+      gl.uniform2f(U('uSkySize'), sc.skySize[0], sc.skySize[1]);
       gl.uniform2f(U('uImg'), sc.size[0], sc.size[1]);
       gl.uniform2f(U('uFocus'), focus[0], focus[1]);
       gl.uniform2f(U('uAtlasSize'), sc.atlasSize[0], sc.atlasSize[1]);
@@ -202,7 +210,6 @@ void main(){
   document.addEventListener('visibilitychange', kick);
 
   function start(canvas) {
-    if (reduce.matches) return;
     let r = runners.get(canvas);
     if (!r) {
       const sc = SCENES[canvas.dataset.scene];

@@ -402,7 +402,7 @@ window.PV_DATA = (() => {
   const COVERS = ['chb2', 'chb', 'melicut', 'hh', 'crimson', 'got5', 'odessa', 'hotel', 'possession', 'melody', 'scream', 'runeterra', 'cassino', 'exit51', 'ahs', 'cursedfate', 'elite', 'moonchildrens', 'genv', 'genv2',
     'chbxmas', 'hhwinter', 'targaryen', 'scream2', 'hungergames', 'dnd', 'supernatural', 'godsmonsters',
     'u_kendall', 'u_meliplus', 'u_excalibur', 'u_pamazon', 'u_a25', 'u_partners', 'chb2_hero', 'got5_hero'];
-  const COVER_V = 202612092309;
+  const COVER_V = 202612092320;
 
   return { TITLES, SOON, STUDIOS, TOP10, HERO, RATING, COVERS, COVER_V };
 })();
