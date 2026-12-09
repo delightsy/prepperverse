@@ -109,11 +109,18 @@
     : `<img class="art__img" alt="" decoding="async" loading="lazy" src="assets/covers/sm/${k}.webp?v=${D.COVER_V}" srcset="assets/covers/sm/${k}.webp?v=${D.COVER_V} 640w, assets/covers/${k}.webp?v=${D.COVER_V} 1600w" sizes="(max-width: 760px) 72vw, 26vw">`;
   const art = (t, live = false) => {
     const k = t.cover || t.id;
-    if (COVERS.has(k)) return `<div class="art art--cover ${live ? 'is-live' : ''}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}">${coverImg(k, live)}</div>`;
+    if (COVERS.has(k)) {
+      let img = coverImg(k, live);
+      if (t.focus) img = img.replace('<img ', `<img style="object-position:${t.focus[0] * 100}% ${t.focus[1] * 100}%" `);
+      const cv = t.liveScene ? `<canvas class="art__live" data-scene="${t.liveScene}" data-focus="${(t.focus || [0.5, 0.5]).join(',')}" aria-hidden="true"></canvas>` : '';
+      return `<div class="art art--cover ${live ? 'is-live' : ''}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}">${img}${cv}</div>`;
+    }
     return live
       ? `<div class="art is-live">${A.svg(t.art, t.id)}</div>`
       : (ARTS[t.id] = t.art, `<div class="art" data-art="${t.id}" style="--a1:${t.art.c[0]};--a2:${t.art.c[1]}"></div>`);
   };
+  // no destaque do topo, capas em GIF aparecem como imagem; algumas viram uma cena viva (js/hero-live.js)
+  const heroArt = (t, slide) => (t.hero ? { ...t, cover: t.hero.img, focus: t.hero.focus, liveScene: slide ? t.hero.live : null } : t);
   const LITE = matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)').matches;
   A.lite = LITE;
   // inline = SVG vivo (animado); senão, uma <img> que o navegador desenha uma vez só e reaproveita ao rolar
@@ -336,11 +343,11 @@
 
     mainEl.innerHTML = `
       <section class="hero" data-hero>
-        <div class="hero__slides">${heroIds.map((id, i) => `<div class="hero__slide ${i === 0 ? 'is-active' : ''}" data-i="${i}">${art(BY[id], i === 0)}</div>`).join('')}</div>
+        <div class="hero__slides">${heroIds.map((id, i) => `<div class="hero__slide ${i === 0 ? 'is-active' : ''}" data-i="${i}">${art(heroArt(BY[id], true), i === 0)}</div>`).join('')}</div>
         <div class="hero__shade"></div>
         <div class="hero__content" data-id="${heroIds[0]}"></div>
         <div class="hero__thumbs" role="tablist" aria-label="Destaques">
-          ${heroIds.map((id, i) => `<button class="hthumb ${i === 0 ? 'is-active' : ''}" data-act="hero" data-i="${i}" role="tab" aria-label="${esc(BY[id].title)}">${art(BY[id])}<span class="hthumb__bar"><span></span></span></button>`).join('')}
+          ${heroIds.map((id, i) => `<button class="hthumb ${i === 0 ? 'is-active' : ''}" data-act="hero" data-i="${i}" role="tab" aria-label="${esc(BY[id].title)}">${art(heroArt(BY[id]))}<span class="hthumb__bar"><span></span></span></button>`).join('')}
         </div>
       </section>
       <div class="rows">${rowsHTML}</div>`;
@@ -369,6 +376,7 @@
     c.style.setProperty('--k', t.art.c[2]);
     c.innerHTML = heroContent(t);
     c.classList.remove('is-in'); void c.offsetWidth; c.classList.add('is-in');
+    if (window.PV.live) window.PV.live.sync(hero);
     if (!first) window.PV.stars.burst(0.5, 0.02, 250);
   }
 

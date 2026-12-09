@@ -19,6 +19,7 @@ window.PV_DATA = (() => {
     /* ---------------- FILMES ---------------- */
     {
       id: 'chb2', type: 'movie', title: 'Camp Half Blood II',
+      hero: { img: 'chb2_hero', live: 'camp', focus: [0.6, 0.45] },
       logo: ['', 'Camp Half Blood', 'II'],
       year: 2026, runtime: 141, rating: 12, ratingWhy: 'Violência fantasiosa, tensão',
       genres: ['Fantasia', 'Ficção científica', 'Drama'], universe: 'halfblood',
@@ -75,6 +76,7 @@ window.PV_DATA = (() => {
     },
     {
       id: 'got5', type: 'movie', title: 'Game of Thrones: Tales of Five Kings',
+      hero: { img: 'got5_hero' },
       logo: ['Game of Thrones', 'Tales of Five Kings', ''],
       year: 2026, runtime: 164, rating: 16, ratingWhy: 'Violência, sexo, linguagem imprópria',
       genres: ['Fantasia épica', 'Drama', 'Guerra'], universe: 'westeros',
@@ -399,8 +401,8 @@ window.PV_DATA = (() => {
   // capas pintadas em assets/covers/<id>.webp (e sm/ para os cards); sem a imagem, cai no desenho vetorial
   const COVERS = ['chb2', 'chb', 'melicut', 'hh', 'crimson', 'got5', 'odessa', 'hotel', 'possession', 'melody', 'scream', 'runeterra', 'cassino', 'exit51', 'ahs', 'cursedfate', 'elite', 'moonchildrens', 'genv', 'genv2',
     'chbxmas', 'hhwinter', 'targaryen', 'scream2', 'hungergames', 'dnd', 'supernatural', 'godsmonsters',
-    'u_kendall', 'u_meliplus', 'u_excalibur', 'u_pamazon', 'u_a25', 'u_partners'];
-  const COVER_V = 202612092256;
+    'u_kendall', 'u_meliplus', 'u_excalibur', 'u_pamazon', 'u_a25', 'u_partners', 'chb2_hero', 'got5_hero'];
+  const COVER_V = 202612092309;
 
   return { TITLES, SOON, STUDIOS, TOP10, HERO, RATING, COVERS, COVER_V };
 })();

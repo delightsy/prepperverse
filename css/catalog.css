@@ -505,6 +505,10 @@ body.on-catalog .vignette { opacity: .6; }
 .art--cover { background: linear-gradient(160deg, var(--a1, #111), var(--a2, #222)); }
 .art--cover .art__img { position: absolute; inset: 0; }
 .art--cover.is-live .art__img { animation: artIn .7s ease both, coverDrift 26s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+/* cena viva do destaque: entra por cima da imagem parada quando o primeiro quadro fica pronto */
+.art__live { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.art__live.is-on { opacity: 1; }
+.hero__slide .art--cover:has(.art__live) .art__img { animation: artIn .7s ease both; }
 @keyframes coverDrift { to { transform: scale(1.07) translate(-1.2%, .6%); } }
 @media (prefers-reduced-motion: reduce) { .art--cover.is-live .art__img { animation: none; } }
 
