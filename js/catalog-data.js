@@ -76,7 +76,7 @@ window.PV_DATA = (() => {
     },
     {
       id: 'got5', type: 'movie', title: 'Game of Thrones: Tales of Five Kings',
-      hero: { img: 'got5_hero' },
+      hero: { img: 'got5_live', live: 'dragon', focus: [0.5, 0.4] },
       logo: ['Game of Thrones', 'Tales of Five Kings', ''],
       year: 2026, runtime: 164, rating: 16, ratingWhy: 'Violência, sexo, linguagem imprópria',
       genres: ['Fantasia épica', 'Drama', 'Guerra'], universe: 'westeros',
@@ -401,8 +401,8 @@ window.PV_DATA = (() => {
   // capas pintadas em assets/covers/<id>.webp (e sm/ para os cards); sem a imagem, cai no desenho vetorial
   const COVERS = ['chb2', 'chb', 'melicut', 'hh', 'crimson', 'got5', 'odessa', 'hotel', 'possession', 'melody', 'scream', 'runeterra', 'cassino', 'exit51', 'ahs', 'cursedfate', 'elite', 'moonchildrens', 'genv', 'genv2',
     'chbxmas', 'hhwinter', 'targaryen', 'scream2', 'hungergames', 'dnd', 'supernatural', 'godsmonsters',
-    'u_kendall', 'u_meliplus', 'u_excalibur', 'u_pamazon', 'u_a25', 'u_partners', 'chb2_hero', 'got5_hero'];
-  const COVER_V = 202612092320;
+    'u_kendall', 'u_meliplus', 'u_excalibur', 'u_pamazon', 'u_a25', 'u_partners', 'chb2_hero', 'got5_hero', 'got5_live'];
+  const COVER_V = 202612092329;
 
   return { TITLES, SOON, STUDIOS, TOP10, HERO, RATING, COVERS, COVER_V };
 })();
