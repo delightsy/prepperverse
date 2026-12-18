@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fúria do Olimpo</title>
+  <meta name="claude:search" content="Jogo de luta 2D 1v1 no navegador, estilo arcade de luta lateral, com dois semideuses filhos de Zeus: Benjamin e Chloe. Socos, chutes, voo, raios, escudo de penas, espada e braceletes, rounds, super golpes e golpe final. Dá para jogar em dois no mesmo teclado, contra a CPU ou com controles na tela do celular.">
+  <meta name="theme-color" content="#070a18">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+<main id="app">
+  <div id="screen">
+    <canvas id="cv" width="1280" height="720" aria-label="Arena de luta"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" hidden>
+      <div class="side" id="h0">
+        <img class="face" alt="">
+        <div class="bars">
+          <div class="name"><b></b><span class="wins"></span></div>
+          <div class="hp"><i class="lag"></i><i class="cur"></i><i class="arm"></i></div>
+          <div class="meter"><i></i><span>SUPER</span></div>
+          <div class="extra"></div>
+        </div>
+      </div>
+      <div id="clock">99</div>
+      <div class="side right" id="h1">
+        <img class="face" alt="">
+        <div class="bars">
+          <div class="name"><b></b><span class="wins"></span></div>
+          <div class="hp"><i class="lag"></i><i class="cur"></i><i class="arm"></i></div>
+          <div class="meter"><i></i><span>SUPER</span></div>
+          <div class="extra"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU -->
+    <section class="panel" id="menu">
+      <h1>Fúria do <em>Olimpo</em></h1>
+      <p class="tag">Os filhos de Zeus decidem quem manda no céu.</p>
+      <div class="duo">
+        <img src="img/benjamin.webp" alt="Benjamin">
+        <img src="img/chloe.webp" alt="Chloe">
+      </div>
+      <div class="btns">
+        <button id="bCpu" class="big">Contra a CPU</button>
+        <button id="b2p" class="big">2 jogadores</button>
+      </div>
+      <div class="diff" role="radiogroup" aria-label="Dificuldade">
+        <span>Dificuldade da CPU</span>
+        <button data-d="0">Fácil</button><button data-d="1" class="on">Normal</button><button data-d="2">Difícil</button>
+      </div>
+      <button id="bHelp" class="link">Controles e golpes</button>
+    </section>
+
+    <!-- SELEÇÃO -->
+    <section class="panel" id="pick" hidden>
+      <h2>Escolha seu semideus</h2>
+      <div class="pickrow">
+        <div class="pcol" data-s="0"><p class="who">Jogador 1</p><div class="cards"></div><p class="st"></p></div>
+        <div class="vs">VS</div>
+        <div class="pcol" data-s="1"><p class="who">Jogador 2</p><div class="cards"></div><p class="st"></p></div>
+      </div>
+      <p class="hint" id="pickHint"></p>
+      <div class="btns"><button id="bBack">Voltar</button><button id="bFight" class="big">Lutar!</button></div>
+    </section>
+
+    <!-- PAUSA -->
+    <section class="panel small" id="pause" hidden>
+      <h2>Pausa</h2>
+      <div class="btns col"><button id="bResume" class="big">Continuar</button><button id="bRestart">Recomeçar luta</button><button id="bHelp2">Controles e golpes</button><button id="bMenu">Menu</button></div>
+    </section>
+
+    <!-- FIM -->
+    <section class="panel small" id="over" hidden>
+      <img id="winFace" alt="">
+      <h2 id="winText"></h2>
+      <p id="winSub" class="tag"></p>
+      <div class="btns col"><button id="bAgain" class="big">Revanche</button><button id="bPick">Trocar lutadores</button><button id="bMenu2">Menu</button></div>
+    </section>
+
+    <!-- AJUDA -->
+    <section class="panel help" id="help" hidden>
+      <h2>Controles e golpes</h2>
+      <div class="keys">
+        <div><h3>Jogador 1</h3><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover, pular, agachar</p><p><kbd>F</kbd> soco · <kbd>G</kbd> chute · <kbd>H</kbd> poder</p><p><kbd>R</kbd> defesa · <kbd>T</kbd> super</p></div>
+        <div><h3>Jogador 2</h3><p><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> mover, pular, agachar</p><p><kbd>J</kbd> soco · <kbd>K</kbd> chute · <kbd>L</kbd> poder</p><p><kbd>U</kbd> defesa · <kbd>I</kbd> super</p></div>
+      </div>
+      <p class="tag">Também dá para jogar com controle (A soco, X chute, B poder, LB/RB defesa, Y super). Segurar para trás também defende. <kbd>Esc</kbd> pausa.</p>
+      <div class="moves">
+        <div><h3>Benjamin</h3><ul>
+          <li><b>Poder</b> Raio</li>
+          <li><b>→ + Poder</b> Investida veloz (supervelocidade)</li>
+          <li><b>↓ + Poder</b> Onda de choque (bate os pés no chão)</li>
+          <li><b>← + Poder</b> Rajada de vento</li>
+          <li><b>↑ + Poder</b> Voar</li>
+          <li><b>Defesa + Poder</b> Escudo de penas de pavão: não ataca, mas recupera vida</li>
+          <li><b>Super</b> Tempestade: raios caem do céu</li>
+          <li><b>Bênção de Eloise</b> com pouca vida, um sol surge sobre ele e fortalece seus ataques</li>
+          <li>Resistente a raios: sofre menos dano elétrico</li>
+        </ul></div>
+        <div><h3>Chloe</h3><ul>
+          <li><b>Soco</b> golpes de espada, com mais alcance</li>
+          <li><b>Poder</b> Rajada dos braceletes</li>
+          <li><b>→ + Poder</b> Investida aérea com a espada</li>
+          <li><b>↓ + Poder</b> Choque dos braceletes: explosão ao redor dela</li>
+          <li><b>← + Poder</b> Rajada de vento</li>
+          <li><b>↑ + Poder</b> Voar, mais rápido e fluido</li>
+          <li><b>Defesa na hora certa</b> os braceletes rebatem raios de volta</li>
+          <li><b>Super</b> Choque catastrófico: rajada que atravessa a arena</li>
+          <li><b>Ajudinha do Oliver</b> com pouca vida, uma armadura voa até ela e dá defesa extra</li>
+        </ul></div>
+      </div>
+      <p class="tag">Todo mundo: <b>↓ + Soco</b> gancho que lança · <b>↓ + Chute</b> rasteira · aperte soco várias vezes para fazer combo. No último round, quando aparecer <b>FINALIZE!</b>, aperte <b>Super</b> para o golpe final.</p>
+      <div class="btns"><button id="bHelpClose" class="big">Entendi</button></div>
+    </section>
+
+    <!-- toque -->
+    <div id="touch" hidden>
+      <div id="pad"><i></i></div>
+      <div id="tbtn">
+        <button data-k="def">Defesa</button><button data-k="sup">Super</button>
+        <button data-k="pun">Soco</button><button data-k="kic">Chute</button><button data-k="pow">Poder</button>
+      </div>
+      <button id="tPause" aria-label="Pausar">II</button>
+      <p id="rot">Deite o celular para ver a arena maior</p>
+    </div>
+  </div>
+</main>
+
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/fighters.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

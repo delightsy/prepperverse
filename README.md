@@ -44,3 +44,14 @@ Os ícones disponíveis estão em `AVATARS` (`js/app.js`), e cada perfil aponta 
 
 As edições ficam salvas no `localStorage` do navegador (chave `prepperverse.profiles.v2`).
 Apague essa chave para voltar aos perfis padrão.
+
+## Jogo: Fúria do Olimpo
+
+Jogo de luta 1v1 em `jogo/` (abra `http://localhost:8000/jogo/`). Benjamin e Chloe, filhos de Zeus,
+com golpes, especiais, super, bênçãos e golpe final. Dá para jogar contra a CPU, em dois no mesmo
+teclado, com controle ou pelos botões na tela do celular.
+
+- `jogo/js/fighters.js`: personagens, golpes, dano e poses.
+- `jogo/js/draw.js`: visual dos personagens.
+- `jogo/js/main.js`: rounds, efeitos, golpes finais, menus e HUD.
+- `jogo/js/ai.js`: CPU. `jogo/js/stage.js`: cenário. `jogo/img/`: retratos.
