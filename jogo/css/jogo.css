@@ -85,7 +85,7 @@ h3 { margin: 0 0 .6cqw; font: 900 1.9cqw/1.1 Cinzel, serif; color: var(--gold); 
 .panel button.link { border: 0; background: none; text-decoration: underline; color: var(--muted); }
 .diff { display: flex; align-items: center; gap: .6cqw; flex-wrap: wrap; justify-content: center; color: var(--muted); font-size: max(13px, 1.3cqw); }
 .diff button { padding: .4cqw 1.4cqw; }
-.diff button.on { border-color: var(--bolt); background: rgba(143, 227, 255, .15); color: #fff; }
+.diff button.on, .qual button.on { border-color: var(--bolt); background: rgba(143, 227, 255, .15); color: #fff; }
 
 /* seleção */
 .pickrow { display: flex; align-items: center; gap: 2cqw; width: 100%; justify-content: center; }

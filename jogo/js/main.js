@@ -10,7 +10,7 @@
   const S = { mode: 'cpu', diff: 1, picks: ['benjamin', 'chloe'], ready: [0, 0], wins: [0, 0], round: 1 };
   const G = {
     phase: 'menu', pt: 0, clock: 99, F: [], brains: [], proj: [], parts: [], rings: [], texts: [], calls: [], fx: [],
-    cam: WW / 2, shakeA: 0, stopT: 0, slow: 1, stormT: 0, dimT: 0, ann: null, winnerF: null, loserF: null, finishName: '', paused: false, flashA: 0,
+    cam: WW / 2, zoom: 1, zoomT: 1, shakeA: 0, stopT: 0, slow: 1, stormT: 0, dimT: 0, ann: null, winnerF: null, loserF: null, finishName: '', paused: false, flashA: 0,
     fighting() { return this.phase === 'fight'; },
   };
 
@@ -31,7 +31,7 @@
   G.text = (x, y, txt, col = '#fff', big) => G.texts.push({ x, y, txt, col, life: 1, big });
   G.callout = (f, txt, big) => { G.calls = G.calls.filter(c => c.f !== f); G.calls.push({ f, txt, life: big ? 1.6 : 1.1, big }); };
   G.announce = (txt, sub, dur = 1.2, col = '#ffcf4a') => { G.ann = { txt, sub, t: 0, dur, col }; };
-  G.superFlash = f => { G.stopT = .4; G.dimT = .9; SFX.play('thunder'); G.ring(f.x, f.y - 170, '#ffffff', 260); };
+  G.superFlash = f => { G.zoomT = 1.12; G.zoomHold = .9; G.stopT = .4; G.dimT = .9; SFX.play('thunder'); G.ring(f.x, f.y - 170, '#ffffff', 260); };
   G.clearProj = (owner, x, y, r) => { G.proj = G.proj.filter(p => p.owner === owner || Math.hypot(p.x - x, p.y - y) > r); };
   G.shoot = (f, o) => {
     const p = Object.assign({ owner: f, w: 50, h: 30, dmg: 8, stun: .35, type: 'mid', life: 2.2, t: 0, vy: 0 }, o);
@@ -82,7 +82,7 @@
       hyper = h.dmg < 10 && !h.launch && !h.knock;
       if (d.armor <= 0) { d.armor = 0; G.callout(d, 'A armadura quebrou!'); SFX.play('clang'); G.spark(d.x, d.y - 200, 'gold', 1.6); }
     }
-    d.hp -= dmg; d.flash = .09;
+    d.hp -= dmg; d.flash = .09; d.flip = false; d.kick('lean', -9 - dmg * .4); d.kick('head', -12);
     a.meter = Math.min(100, a.meter + dmg * 1.1); d.meter = Math.min(100, d.meter + dmg * .6);
     G.spark(pt.x, pt.y, h.elec ? 'elec' : 'hit', .8 + dmg / 14);
     SFX.play(h.elec ? 'zap' : dmg > 10 ? 'kick' : 'punch');
@@ -107,7 +107,7 @@
       // último round: o perdedor fica tonto para o golpe final
       d.hp = 0; d.state = 'dizzy'; d.move = null; d.vx = 0; d.flyT = 0;
       if (!d.onGround) { d.state = 'airhit'; d.vy = -200; d.pendingDizzy = 1; }
-      G.phase = 'finish'; G.pt = 0; G.proj = [];
+      G.zoomT = 1.1; G.phase = 'finish'; G.pt = 0; G.proj = [];
       SFX.play('ko'); G.slow = .3;
       setTimeout(() => { G.slow = 1; }, 700);
       G.announce('FINALIZE!', a.isCpu ? '' : 'Aperte SUPER', 2.2, '#ff5a6a');
@@ -115,7 +115,7 @@
       return;
     }
     d.state = 'airhit'; d.onGround = false; d.vy = -650; d.vx = (kdir || a.dir) * 380; d.y = Math.min(d.y, GROUND - 2);
-    G.phase = 'ko'; G.pt = 0; G.slow = .3; SFX.play('ko'); G.announce('K.O.', '', 1.6, '#ff5a6a'); G.shake(14);
+    G.zoomT = 1.15; G.phase = 'ko'; G.pt = 0; G.slow = .3; SFX.play('ko'); G.announce('K.O.', '', 1.6, '#ff5a6a'); G.shake(14);
   };
 
   // ---------- golpes finais ----------
@@ -125,7 +125,7 @@
     S.wins[w.side]++;
     G.phase = 'fatal'; G.pt = 0; G.finishName = FINALS[w.def.id]; G.dimT = 0; G.proj = [];
     w.move = null; w.state = 'fly'; w.flyT = 99; w.onGround = false; w.vx = 0; w.vy = -380; w.dir = l.x > w.x ? 1 : -1;
-    G.stopT = .3; G.stormT = 5; SFX.play('thunder');
+    G.zoomT = 1.08; G.stopT = .3; G.stormT = 5; SFX.play('thunder');
     G.announce(G.finishName, '', 1.6, '#ffffff');
   }
   function updateFinal(dt) {
@@ -163,7 +163,7 @@
     G.brains = G.F.map(f => f.isCpu ? new AI.Brain(S.diff) : null);
     G.proj = []; G.fx = []; G.parts = []; G.rings = []; G.texts = []; G.calls = [];
     G.cam = WW / 2; G.clock = 99; G.stormT = 0; G.slow = 1; G.winnerF = G.loserF = null; G.didThunder = G.didFall = G.didClash = 0;
-    G.phase = 'intro'; G.pt = 0; G.ann = null;
+    G.phase = 'intro'; G.pt = 0; G.ann = null; G.zoomT = 1; G.zoomHold = 0;
     showPanel(null); $('hud').hidden = false; $('touch').hidden = !coarse; buildHud();
   }
   function endRound(winner) {
@@ -272,10 +272,16 @@
 
   // ---------- laço principal ----------
   let last = performance.now();
+  let acc = 0; const STEP = 1 / 120;
   function frame(now) {
     let dt = Math.min(.05, (now - last) / 1000); last = now;
     pollPadPause();
-    if (!G.paused && !['menu', 'pick', 'over'].includes(G.phase)) step(dt);
+    if (!G.paused && !['menu', 'pick', 'over'].includes(G.phase)) {
+      autoQuality(dt);
+      acc += dt; let n = 0;
+      while (acc >= STEP && n < 8) { step(STEP); acc -= STEP; n++; }
+      updateHud();
+    }
     else if (G.phase === 'menu' || G.phase === 'pick') { STAGE.update(dt, 0); G.cam = WW / 2 + Math.sin(now / 4000) * 250; }
     render();
     requestAnimationFrame(frame);
@@ -322,19 +328,58 @@
     for (const c of G.calls) c.life -= dt;
     G.calls = G.calls.filter(c => c.life > 0);
     if (G.ann) { G.ann.t += dt; if (G.ann.t > G.ann.dur) G.ann = null; }
-    updateHud();
+    if (G.zoomHold > 0) { G.zoomHold -= dt; if (G.zoomHold <= 0 && G.phase === 'fight') G.zoomT = 1; }
+    G.zoom += ((G.zoomT || 1) - G.zoom) * Math.min(1, dt * 5);
+  }
+
+  // ---------- qualidade gráfica ----------
+  const QUAL = {
+    alta: { bloom: 1, outline: 1, reflect: 1, ghosts: 2, res: 2, light: 1 },
+    media: { bloom: 1, outline: 1, reflect: 0, ghosts: 3, res: 1.5, light: 1 },
+    baixa: { bloom: 0, outline: 0, reflect: 0, ghosts: 4, res: 1, light: 0 },
+  };
+  let qName = 'alta';
+  try { qName = localStorage.getItem('furia.qual') || (coarse ? 'media' : 'alta'); } catch (e) {}
+  let Q = QUAL[qName] || QUAL.alta;
+  let qManual = false;
+  try { qManual = !!localStorage.getItem('furia.qual'); } catch (e) {}
+  G.setQuality = (n, manual) => {
+    qName = n; Q = QUAL[n]; DRAW.env.noLight = !Q.light; STAGE.setLite(n === 'baixa'); resize();
+    if (manual) { qManual = true; try { localStorage.setItem('furia.qual', n); } catch (e) {} }
+    document.querySelectorAll('.qual button').forEach(b => b.classList.toggle('on', b.dataset.q === n));
+  };
+  G.quality = () => qName;
+  // se o aparelho não aguenta, baixa a qualidade sozinho
+  let perfN = 0, perfT = 0;
+  function autoQuality(dt) {
+    if (qManual || qName === 'baixa' || G.phase !== 'fight') return;
+    perfN++; perfT += dt;
+    if (perfN >= 120) {
+      if (perfT / perfN > 1 / 40) { G.setQuality(qName === 'alta' ? 'media' : 'baixa'); G.text(G.cam, 140, 'Qualidade ajustada para este aparelho', '#a9a6c9'); }
+      perfN = 0; perfT = 0;
+    }
   }
 
   // ---------- desenho ----------
   let dpr = 1;
-  function resize() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  function resize() { const r = cv.getBoundingClientRect(); dpr = Math.min(Q.res, window.devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
   const ro = new ResizeObserver(resize); ro.observe(cv);
+  G.setQuality(qName);
+  document.querySelectorAll('.qual button').forEach(b => b.onclick = () => G.setQuality(b.dataset.q, true));
 
   function render() {
-    const sc = cv.width / W;
+    const sc = cv.width / W, z = G.zoom || 1;
     g.setTransform(sc, 0, 0, sc, 0, 0);
     const sx = (Math.random() - .5) * G.shakeA, sy = (Math.random() - .5) * G.shakeA;
     g.save(); g.translate(sx, sy);
+    // zoom da câmera em momentos fortes, ancorado no chão
+    if (z !== 1) { g.translate(W / 2, H * .78); g.scale(z, z); g.translate(-W / 2, -H * .78); }
+    DRAW.setScale(sc * z);
+    DRAW.env.flash = STAGE.flash; DRAW.env.ground = GROUND;
+    DRAW.env.torches = STAGE.torches;
+    DRAW.env.lights = G.proj.filter(p => p.kind !== 'wind').map(p => ({ x: p.x, y: p.y, r: 300, c: p.kind === 'blast' ? '255,220,140' : '140,200,255', a: .5 }))
+      .concat(G.F.filter(f => f.buffT > 0 && f.hp > 0).map(f => ({ x: f.x, y: f.y - 335, r: 380, c: '255,210,110', a: .45 })))
+      .concat(G.fx.filter(e => (e.type === 'strike' && e.done) || e.type === 'beam' || e.type === 'burst').map(e => ({ x: e.x, y: e.y || GROUND - 200, r: 600, c: '200,225,255', a: .6 })));
     const storm = Math.max(0, Math.min(1, G.stormT));
     STAGE.drawBack(g, G.cam, storm);
     const off = G.cam - W / 2;
@@ -363,8 +408,9 @@
     });
     g.globalAlpha = 1;
     g.restore();
-    STAGE.drawFront(g, storm);
+    STAGE.drawFront(g, storm, G.cam);
     g.restore();
+    bloom(sc);
     // anúncio central
     if (G.ann) {
       const a = G.ann, u = a.t / a.dur, s = u < .15 ? .6 + u / .15 * .4 : 1, al = u > .8 ? (1 - u) / .2 : 1;
@@ -377,9 +423,31 @@
     }
   }
 
+  // brilho (bloom): pega as partes claras da imagem, desfoca e soma por cima
+  const bl = document.createElement('canvas'), blc = bl.getContext('2d', { willReadFrequently: true });
+  const bl2 = document.createElement('canvas'), bl2c = bl2.getContext('2d');
+  bl.width = 160; bl.height = 90; bl2.width = 320; bl2.height = 180;
+  function bloom() {
+    if (!Q.bloom) return;
+    try {
+      blc.clearRect(0, 0, 160, 90); blc.drawImage(cv, 0, 0, 160, 90);
+      const im = blc.getImageData(0, 0, 160, 90), d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const l = d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15, k = Math.max(0, l - 150) / 105;
+        d[i] *= k; d[i + 1] *= k; d[i + 2] *= k;
+      }
+      blc.putImageData(im, 0, 0);
+      bl2c.clearRect(0, 0, 320, 180); bl2c.drawImage(bl, 0, 0, 320, 180);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55;
+      g.drawImage(bl2, 0, 0, cv.width, cv.height);
+      g.globalAlpha = .35; g.drawImage(bl, 0, 0, cv.width, cv.height);
+      g.restore();
+    } catch (e) { /* sem bloom */ }
+  }
+
   function drawFighter(f) {
     // aura da bênção / fantasmas
-    f.ghosts.forEach(gh => { g.globalAlpha = gh.a * .5; DRAW.fighter(g, Object.assign(Object.create(Object.getPrototypeOf(f)), f, { x: gh.x, y: gh.y, pose: gh.pose, dir: gh.dir, flash: 0 }), { mode: 'ghost' }); });
+    f.ghosts.forEach((gh, i) => { if (i % (Q.ghosts || 99)) return; g.globalAlpha = gh.a * .55; DRAW.fighter(g, Object.assign(Object.create(Object.getPrototypeOf(f)), f, { x: gh.x, y: gh.y, pose: gh.pose, dir: gh.dir, flash: 0, hair: null }), { noLight: 1, noOutline: 1, noSim: 1, tint: 'rgba(120,200,255,.85)' }); });
     g.globalAlpha = 1;
     if (f.buffT > 0) {
       const gl = g.createRadialGradient(f.x, f.y - 150, 20, f.x, f.y - 150, 210);
@@ -391,7 +459,7 @@
       for (let i = 0; i < 4; i++) { const y = f.y - 60 - i * 55 - Math.random() * 20, x = f.x - f.dir * (40 + Math.random() * 30); g.beginPath(); g.moveTo(x, y); g.lineTo(x - f.dir * (60 + Math.random() * 60), y); g.stroke(); }
     }
     const mode = f.xray ? 'xray' : f.burnt ? 'shadow' : '';
-    DRAW.fighter(g, f, mode ? { mode } : {});
+    DRAW.fighter(g, f, mode ? { mode, reflect: Q.reflect && .12 } : { reflect: Q.reflect && .16, noOutline: !Q.outline, fastOutline: Q.res < 2 });
     if (f.charge > 0) { const k = DRAW.skel(f.pose); [k.fa.h, k.ba.h].forEach(h => { const x = f.x + h.x * f.dir, y = f.y + h.y; const gl = g.createRadialGradient(x, y, 2, x, y, 40); gl.addColorStop(0, 'rgba(255,255,220,.95)'); gl.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = gl; g.fillRect(x - 40, y - 40, 80, 80); }); }
     if (f.buffT > 0 && f.hp > 0) drawSun(f.x, f.y - 335, f.t);
     if (f.state === 'shield') drawShield(f);
@@ -484,7 +552,7 @@
   const menuF = [new Fighter(CHARS.benjamin, 0, 'human'), new Fighter(CHARS.chloe, 1, 'human')];
   function drawMenuPair() {
     menuF[0].x = G.cam - 330; menuF[1].x = G.cam + 330;
-    menuF.forEach((f, i) => { f.state = 'intro'; f.dir = i ? -1 : 1; f.updatePose(1 / 60); f.t += 1 / 60; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(f.x, GROUND + 2, 55, 10, 0, 0, 7); g.fill(); DRAW.fighter(g, f); });
+    menuF.forEach((f, i) => { f.state = 'intro'; f.dir = i ? -1 : 1; f.updatePose(1 / 60); f.t += 1 / 60; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(f.x, GROUND + 2, 55, 10, 0, 0, 7); g.fill(); DRAW.fighter(g, f, { reflect: .16 }); });
   }
 
   // ---------- HUD ----------

@@ -160,7 +160,7 @@ window.FIGHT = (() => {
       if (m.cd && (this.cd[name] || 0) > 0) return false;
       if (name === 'proj' && G.proj.some(p => p.owner === this && (p.kind === 'bolt' || p.kind === 'blast'))) return false;
       if (m.cd) this.cd[name] = m.cd;
-      this.move = m; this.moveName = name; this.mt = 0; this.hitSet = new Set(); this.evDone = 0;
+      this.flip = false; this.move = m; this.moveName = name; this.mt = 0; this.hitSet = new Set(); this.evDone = 0;
       this.state = 'attack';
       if (m.sfx) SFX.play(m.sfx);
       if (m.special && this.ctrl) G.callout(this, MOVE_NAMES[this.def.id][name]);
@@ -243,7 +243,7 @@ window.FIGHT = (() => {
       const s = this.state;
       if (canAct && ['idle', 'walk', 'crouch', 'block', 'cblock'].includes(s) && this.onGround) {
         if (inp.u) { // pulo
-          this.state = 'jump'; this.onGround = false; this.vy = -930;
+          this.state = 'jump'; this.onGround = false; this.vy = -930; this.airT = 0; this.flip = fwd && Math.random() < .7;
           this.vx = fwd ? this.dir * 300 : back ? -this.dir * 260 : 0; SFX.play('whoosh');
         } else if (inp.def) { this.state = inp.d ? 'cblock' : 'block'; this.vx = 0; }
         else if (inp.d) { this.state = 'crouch'; this.vx = 0; }
@@ -311,8 +311,8 @@ window.FIGHT = (() => {
       if (this.y >= GROUND) {
         if (!this.onGround) {
           if (this.state === 'airhit') { this.state = this.hp > 0 ? 'down' : 'dead'; this.st = 0; this.vy = 0; G.shake(6); SFX.play('land'); G.dust(this.x); }
-          else if (this.state === 'jump') { this.state = 'idle'; SFX.play('land'); }
-          else if (this.state === 'fly') { this.state = 'idle'; this.flyT = 0; }
+          else if (this.state === 'jump') { this.state = 'idle'; SFX.play('land'); this.land = .2; this.flip = false; }
+          else if (this.state === 'fly') { this.state = 'idle'; this.flyT = 0; this.land = .2; }
           else if (this.state === 'attack' && this.move && this.move.noGrav && this.moveName === 'dash') { this.vy = 0; }
           if (this.state === 'dead') this.vx *= .3;
         }
@@ -325,8 +325,9 @@ window.FIGHT = (() => {
       if (['idle', 'walk', 'crouch', 'block', 'cblock', 'fly', 'intro', 'dizzy'].includes(this.state) && Math.abs(opp.x - this.x) > 10) this.dir = opp.x > this.x ? 1 : -1;
 
       // fantasmas de velocidade
-      if (this.ghost > 0 && Math.random() < .9) { this.ghosts.push({ x: this.x, y: this.y, pose: Object.assign({}, this.pose), dir: this.dir, a: .5 }); }
-      this.ghosts.forEach(g => g.a -= dt * 2.2); this.ghosts = this.ghosts.filter(g => g.a > 0);
+      this.ghostTick = (this.ghostTick || 0) - dt;
+      if (this.ghost > 0 && this.ghostTick <= 0) { this.ghostTick = .035; this.ghosts.push({ x: this.x, y: this.y, pose: Object.assign({}, this.pose), dir: this.dir, a: .5 }); }
+      this.ghosts.forEach(g => g.a -= dt * 2.6); this.ghosts = this.ghosts.filter(g => g.a > 0);
 
       // cabelo da Chloe segue o movimento
       const hbT = this.state === 'fly' ? 70 : Math.max(-10, Math.min(40, this.vx * this.dir * .05 + (this.onGround ? 0 : 15)));
@@ -336,33 +337,64 @@ window.FIGHT = (() => {
     }
 
     updatePose(dt) {
-      const id = this.def.id; let target, k = 1 - Math.exp(-dt * 26);
+      const id = this.def.id; let target, w = 20;
+      const T = this.t;
       switch (this.state) {
         case 'attack':
-          if (this.moveName === '__run') { target = P({ lean: .45, fa: [.3, 1.6], ba: [-.6, 1.4], ff: [44, -8], bf: [-46, -16], hy: 112 }); break; }
-          target = samplePose(this.move.k, this.mt); k = 1 - Math.exp(-dt * 60); break;
+          if (this.moveName === '__run') {
+            const ph = T * 26;
+            target = P({ lean: .5, fa: [.4 + Math.sin(ph) * .9, 1.7], ba: [-.3 - Math.sin(ph) * .9, 1.6], ff: [30 + Math.sin(ph) * 36, -Math.max(0, Math.cos(ph)) * 26], bf: [-30 - Math.sin(ph) * 36, -Math.max(0, -Math.cos(ph)) * 26], hy: 110, head: -.35 });
+            w = 40; break;
+          }
+          target = samplePose(this.move.k, this.mt); w = 42; break;
         case 'walk': {
-          const ph = this.t * 9 * (this.vx * this.dir > 0 ? 1 : -1);
-          target = P({ ff: [22 + Math.sin(ph) * 22, -Math.max(0, Math.cos(ph)) * 12], bf: [-22 - Math.sin(ph) * 22, -Math.max(0, -Math.cos(ph)) * 12], hy: 116 + Math.abs(Math.cos(ph)) * 3, lean: .1 }); break;
+          const sgn = this.vx * this.dir > 0 ? 1 : -1, ph = T * 9 * sgn, s1 = Math.sin(ph), c1 = Math.cos(ph);
+          target = P({
+            ff: [20 + s1 * 24, -Math.max(0, c1) * 14], bf: [-20 - s1 * 24, -Math.max(0, -c1) * 14],
+            hy: 115 + Math.abs(c1) * 4, lean: .1 + Math.abs(s1) * .02, head: -.02,
+            fa: [.55 - s1 * .22, 2.05 + s1 * .1], ba: [.35 + s1 * .22, 2.25 - s1 * .1], hx: s1 * 2,
+          }); w = 24; break;
         }
-        case 'crouch': target = POSES.crouch; break;
-        case 'jump': target = POSES.jump; break;
-        case 'block': case 'blockstun': target = POSES.block; break;
-        case 'cblock': target = POSES.cblock; break;
-        case 'hit': target = POSES.hit; k = 1 - Math.exp(-dt * 40); break;
-        case 'airhit': target = POSES.airhit; break;
-        case 'down': case 'dead': target = POSES.down; k = 1 - Math.exp(-dt * 14); break;
-        case 'getup': target = POSES.getup; break;
-        case 'fly': target = Object.assign({}, FLY[id], { hy: FLY[id].hy + Math.sin(this.t * 4) * 4 }); break;
-        case 'shield': target = POSES.shield; break;
-        case 'dizzy': target = Object.assign({}, POSES.dizzy, { lean: Math.sin(this.t * 3) * .15, hx: Math.sin(this.t * 3) * 6 }); break;
-        case 'win': target = WIN[id]; k = 1 - Math.exp(-dt * 8); break;
-        case 'intro': target = INTRO[id]; break;
-        default: target = Object.assign({}, IDLE, { hy: IDLE.hy + Math.sin(this.t * 3.2) * 2.5, fa: [IDLE.fa[0] + Math.sin(this.t * 3.2) * .04, IDLE.fa[1]] });
+        case 'crouch': target = Object.assign({}, POSES.crouch, { hy: POSES.crouch.hy + Math.sin(T * 3) * 1.5 }); w = 26; break;
+        case 'jump': target = this.flip ? P({ hy: 112, ff: [26, -70], bf: [6, -58], fa: [1.6, 1.8], ba: [1.3, 1.9], lean: .45, head: .3 }) : POSES.jump; w = 22; break;
+        case 'block': case 'blockstun': target = POSES.block; w = 34; break;
+        case 'cblock': target = POSES.cblock; w = 34; break;
+        case 'hit': target = POSES.hit; w = 34; break;
+        case 'airhit': target = POSES.airhit; w = 18; break;
+        case 'down': case 'dead': target = POSES.down; w = 14; break;
+        case 'getup': target = POSES.getup; w = 18; break;
+        case 'fly': target = Object.assign({}, FLY[id], { hy: FLY[id].hy + Math.sin(T * 4) * 4, lean: FLY[id].lean + this.vx * this.dir * .0004, head: FLY[id].head + Math.sin(T * 2) * .05 }); w = id === 'chloe' ? 9 : 16; break;
+        case 'shield': target = POSES.shield; w = 22; break;
+        case 'dizzy': target = Object.assign({}, POSES.dizzy, { lean: Math.sin(T * 3) * .15, hx: Math.sin(T * 3) * 6, head: .25 + Math.sin(T * 2.3) * .2 }); w = 10; break;
+        case 'win': target = Object.assign({}, WIN[id], { hy: WIN[id].hy + Math.sin(T * 2.5) * 2 }); w = 7; break;
+        case 'intro': target = Object.assign({}, INTRO[id], { hy: INTRO[id].hy + Math.sin(T * 3) * 2 }); w = 12; break;
+        default: {
+          const b = Math.sin(T * 3.2), b2 = Math.sin(T * 1.3);
+          target = Object.assign({}, IDLE, { hy: IDLE.hy + b * 2.5, lean: IDLE.lean + b * .015, head: -b * .02, hx: b2 * 2.5,
+            fa: [IDLE.fa[0] + b * .05, IDLE.fa[1] - b * .04], ba: [IDLE.ba[0] - b * .04, IDLE.ba[1] + b * .05] });
+          w = 16;
+        }
       }
       if (id === 'chloe' && this.state !== 'attack' && !['fly', 'win', 'intro'].includes(this.state)) target = Object.assign({}, target, { sw: target.sw === undefined ? .4 : target.sw });
-      this.pose = lerpPose(this.pose, target, k);
+      // aterrissagem: o corpo afunda e volta
+      if (this.land > 0) { this.land -= dt; target = Object.assign({}, target, { hy: target.hy - 26 * Math.sin(Math.min(1, this.land / .2) * Math.PI) }); }
+      // mola amortecida em cada parâmetro: movimento contínuo, sem trancos
+      const pv = this.pv || (this.pv = {}), out = {};
+      const e = Math.exp(-w * dt);
+      const step = (x, v, t) => { const y = x - t, nx = t + (y + (v + w * y) * dt) * e, nv = (v - (v + w * y) * w * dt) * e; return [nx, nv]; };
+      for (const key in target) {
+        const tv = target[key], cur = this.pose[key] === undefined ? tv : this.pose[key];
+        if (Array.isArray(tv)) {
+          const v = pv[key] || [0, 0], a = step(cur[0], v[0], tv[0]), b = step(cur[1], v[1], tv[1]);
+          out[key] = [a[0], b[0]]; pv[key] = [a[1], b[1]];
+        } else { const r = step(cur, pv[key] || 0, tv); out[key] = r[0]; pv[key] = r[1]; }
+      }
+      // cambalhota no pulo para frente
+      if (this.state === 'jump' && this.flip) { this.airT += dt; const u = Math.min(1, this.airT / .6); out.rot = (u * u * (3 - 2 * u)) * Math.PI * 2; pv.rot = 0; }
+      else if (Math.abs(out.rot || 0) > 3 && this.state !== 'down' && this.state !== 'dead') { out.rot = 0; pv.rot = 0; }
+      this.pose = out;
     }
+    kick(key, amt) { const pv = this.pv || (this.pv = {}); pv[key] = (pv[key] || 0) + amt; }
   }
 
   const MOVE_NAMES = {
