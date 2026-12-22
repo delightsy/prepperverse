@@ -40,6 +40,10 @@ O modelo padrão exige retenção de dados por 30 dias na Anthropic. O pedido us
 
 É um servidor com WebSocket, então GitHub Pages não serve. Num serviço como Render, Railway ou Fly: diretório `santa-nevoa`, instalação `npm install`, início `npm start`, e a chave como variável secreta. Use **uma única instância**: as mesas ficam na memória e somem quando o servidor reinicia.
 
+## Demonstração sem servidor
+
+`python3 demo/montar.py <pasta>` gera uma versão estática para uma pessoa, com dois companheiros controlados pelo jogo e o mestre de reserva.
+
 ## Como se joga
 
 - Todos escolhem ao mesmo tempo: uma das quatro opções, uma ação livre ou uma viagem pelo mapa.
