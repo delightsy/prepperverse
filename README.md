@@ -44,3 +44,7 @@ Os ícones disponíveis estão em `AVATARS` (`js/app.js`), e cada perfil aponta 
 
 As edições ficam salvas no `localStorage` do navegador (chave `prepperverse.profiles.v2`).
 Apague essa chave para voltar aos perfis padrão.
+
+## Santa Névoa
+
+A pasta `santa-nevoa/` é um projeto à parte: um RPG de mistério em grupo, com servidor próprio. Veja `santa-nevoa/README.md`.

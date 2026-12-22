@@ -1,0 +1,19 @@
+{
+  "name": "santa-nevoa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RPG de mistério em grupo, jogado por chat, com mestre de IA",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  }
+}

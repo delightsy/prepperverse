@@ -1,0 +1,58 @@
+# Santa Névoa
+
+RPG de mistério para 2 a 6 pessoas, jogado por chat. O sino da Matriz voltou a tocar sem corda, e o grupo tem doze badaladas para descobrir quem ele está chamando.
+
+História, personagens, mapa, visual e trilha são originais.
+
+## Rodar
+
+Precisa de Node 20 ou mais novo.
+
+```bash
+cd santa-nevoa
+npm install
+npm start          # http://localhost:3000
+npm test
+```
+
+Para testar sozinho, abra duas abas: cada uma é uma pessoa.
+
+## Mestre de IA
+
+Sem chave, o jogo funciona com o **mestre de reserva**: textos prontos, que não reagem ao chat. Com uma chave da API da Anthropic (platform.claude.com), o **mestre de IA** lê o que o grupo escreve, inventa as escolhas de cada rodada, lembra de promessas e manda sussurros secretos.
+
+```bash
+ANTHROPIC_API_KEY=... npm start
+```
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | liga o mestre de IA | desligado |
+| `MESTRE_MODELO` | modelo usado | `claude-opus-5-6` |
+| `MAX_MESAS` | mesas ao mesmo tempo | 100 |
+| `PORT` | porta | 3000 |
+
+Cada rodada é uma chamada paga, e uma partida tem cerca de dez. Num site público, defina um limite de gasto no painel da Anthropic. Se a IA falhar ou demorar, o mestre de reserva assume a rodada.
+
+O modelo padrão exige retenção de dados por 30 dias na Anthropic. O pedido usa `fallbacks: "default"`: se o modelo recusar uma cena, outro tenta no lugar.
+
+## Publicar
+
+É um servidor com WebSocket, então GitHub Pages não serve. Num serviço como Render, Railway ou Fly: diretório `santa-nevoa`, instalação `npm install`, início `npm start`, e a chave como variável secreta. Use **uma única instância**: as mesas ficam na memória e somem quando o servidor reinicia.
+
+## Como se joga
+
+- Todos escolhem ao mesmo tempo: uma das quatro opções, uma ação livre ou uma viagem pelo mapa.
+- O servidor rola 1d20 + atributo contra 9, 12 ou 15. Quem faz a mesma escolha no mesmo lugar se ajuda (+2 cada).
+- Vida zerada tira a pessoa por uma rodada. Com Sombra 6, toda rolagem perde 2.
+- Cada rodada soma uma badalada. Juntando as pistas a tempo, o grupo chega à torre e decide o final (quatro rotas, com vitória ou derrota).
+
+## Arquivos
+
+- `server/mundo.js`: lugares, linhagens, pistas e o segredo (contém spoilers)
+- `server/textos.js`: textos do mestre de reserva (spoilers)
+- `server/regras.js`, `server/mesa.js`: dados, custos e rodadas
+- `server/mestre-ia.js`: instruções e formato de resposta da IA
+- `public/js/ceu.js`: abertura; `som.js`: trilha gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
+
+Fontes Gloock, Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1.
