@@ -1,4 +1,5 @@
 import { criarCeu } from './ceu.js';
+import { DURACAO, LEGENDAS } from './cenas.js';
 import * as som from './som.js';
 import { criarMapa, retrato, PONTOS } from './mapa.js';
 
@@ -36,38 +37,60 @@ function tela(nome) {
 
 // ---------- som ----------
 function pintarSom() { const b = $('#som'), on = som.tocando(); b.textContent = on ? 'Som ligado' : 'Som desligado'; b.setAttribute('aria-pressed', on); }
-$('#som').onclick = async () => { som.tocando() ? som.desligar() : await som.ligar(); pintarSom(); };
+let mudo = false;
+async function ligarSom() { const ok = await som.ligar().catch(() => false); pintarSom(); return ok; }
+$('#som').onclick = async () => { mudo = som.tocando(); if (mudo) { som.desligar(); pintarSom(); } else await ligarSom(); };
+// música por padrão: qualquer primeiro toque liga, a menos que a pessoa tenha desligado
+for (const ev of ['pointerup', 'keydown']) addEventListener(ev, (e) => { if (!mudo && !som.tocando() && !e.target.closest?.('#som')) ligarSom(); });
 
 // ---------- abertura ----------
 async function abertura() {
   ceu = await criarCeu($('#ceu'), { parado }).catch(() => null);
   if (!ceu) { $('#ceu').hidden = true; $('#titulo-reserva').hidden = false; }
+  if (ceu) ceu.estado.f = 0;
   ceu?.ligar();
   if (lerDe(sessionStorage) && !convite) return entrarNaCasa(); // recarregou no meio do jogo
-  const comecar = async (comSom) => {
-    if (comSom) await som.ligar().catch(() => {});
-    pintarSom();
-    $('#portao').hidden = true;
-    if (parado || !ceu) return mostrarEntrada();
-    $('#pular').hidden = false;
-    const inicio = performance.now(), dura = 9500;
-    const passo = (t) => {
-      if ($('#pular').hidden) return;
-      const x = Math.min(1, Math.max(0, (t - inicio - 1400) / dura));
-      ceu.estado.k = x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
-      if (x >= 1) { som.sino(0.9); return mostrarEntrada(); }
-      requestAnimationFrame(passo);
-    };
+  // O navegador só libera som depois de um toque. Se já estiver liberado, começa sozinho.
+  if (await ligarSom()) return rodarAbertura();
+  $('#portao').hidden = false;
+  $('#portao').onclick = async () => { $('#portao').onclick = null; await ligarSom(); rodarAbertura(); };
+}
+function rodarAbertura() {
+  const legenda = $('#legenda'), pular = $('#pular');
+  let parou = false, cena = -1;
+  const fim = () => {
+    if (parou) return; parou = true;
+    if (ceu) Object.assign(ceu.estado, { k: 1, cena: -1, f: 1 });
+    if (parado) ceu?.pintar();
+    legenda.textContent = ''; som.definirTensao(0);
+    pular.hidden = true; $('#atravessar').hidden = false; $('#atravessar').focus({ preventScroll: true });
+  };
+  $('#portao').hidden = true;
+  pular.onclick = fim;
+  $('#atravessar').onclick = () => { som.sopro(); entrarNaCasa(); };
+  if (parado || !ceu) return fim();
+  pular.hidden = false;
+  const total = ceu.estado.temCenas ? LEGENDAS.length : 0, inicio = performance.now();
+  const passo = (agora) => {
+    if (parou) return;
+    const t = Math.max(0, agora - inicio), n = Math.floor(t / DURACAO), e = ceu.estado;
+    if (n < total) {
+      const c = (t % DURACAO) / DURACAO;
+      if (n !== cena) { cena = n; som.sino(0.5 + n * 0.12); som.definirTensao(0.2 + n * 0.2); legenda.textContent = LEGENDAS[n]; }
+      Object.assign(e, { cena: n, c, f: Math.min(1, c / 0.14, (1 - c) / 0.1) });
+      legenda.style.opacity = Math.max(0, Math.min(1, (c - 0.16) / 0.14, (0.93 - c) / 0.1));
+    } else {
+      if (cena !== 99) { cena = 99; legenda.textContent = ''; som.sopro(); }
+      const r = t - total * DURACAO, x = Math.min(1, Math.max(0, (r - 700) / 7200));
+      Object.assign(e, { cena: -1, f: Math.min(1, r / 900), k: x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2 });
+      if (x >= 1) { som.sino(1); return fim(); }
+    }
     requestAnimationFrame(passo);
   };
-  const mostrarEntrada = () => { if (ceu) { ceu.estado.k = 1; if (parado) ceu.pintar(); } $('#pular').hidden = true; $('#atravessar').hidden = false; $('#atravessar').focus({ preventScroll: true }); };
-  $('#com-som').onclick = () => comecar(true);
-  $('#sem-som').onclick = () => comecar(false);
-  $('#pular').onclick = mostrarEntrada;
-  $('#atravessar').onclick = () => { som.sopro(); entrarNaCasa(); };
+  requestAnimationFrame(passo);
 }
 function entrarNaCasa() {
-  if (ceu) { ceu.estado.k = 1; ceu.estado.titulo = 0; if (parado) ceu.pintar(); }
+  if (ceu) { Object.assign(ceu.estado, { k: 1, cena: -1, f: 1, titulo: 0 }); if (parado) ceu.pintar(); }
   $('#titulo-reserva').hidden = true;
   if (convite) modoCasa = 'entrar';
   pintarSom(); tela(estado ? 'jogo' : 'casa'); if (!estado) pintarCasa();

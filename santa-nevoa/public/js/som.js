@@ -80,11 +80,14 @@ export async function ligar() {
     sala = ctx.createConvolver(); sala.buffer = impulso(4.5);
     const molhado = ctx.createGain(); molhado.gain.value = 0.9; sala.connect(molhado).connect(saida);
   }
-  await ctx.resume();
+  await Promise.race([ctx.resume(), new Promise((ok) => setTimeout(ok, 350))]);
+  if (ctx.state !== 'running') return false; // bloqueado até o primeiro toque
+  if (ligado) return true;
   ligado = true;
   proximo = Math.max(proximo, ctx.currentTime + 0.15);
   clearInterval(relogio); relogio = setInterval(agendar, 400); agendar();
-  saida.gain.cancelScheduledValues(ctx.currentTime); saida.gain.setTargetAtTime(1.9, ctx.currentTime, 0.8);
+  saida.gain.cancelScheduledValues(ctx.currentTime); saida.gain.setTargetAtTime(1.9, ctx.currentTime, 0.4);
+  return true;
 }
 export function desligar() {
   if (!ctx) return;

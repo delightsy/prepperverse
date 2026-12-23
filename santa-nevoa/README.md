@@ -57,6 +57,6 @@ O modelo padrão exige retenção de dados por 30 dias na Anthropic. O pedido us
 - `server/textos.js`: textos do mestre de reserva (spoilers)
 - `server/regras.js`, `server/mesa.js`: dados, custos e rodadas
 - `server/mestre-ia.js`: instruções e formato de resposta da IA
-- `public/js/ceu.js`: abertura; `som.js`: trilha gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
+- `public/js/cenas.js` e `ceu.js`: abertura; `som.js`: trilha gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
 
 Fontes Gloock, Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1.

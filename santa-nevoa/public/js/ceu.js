@@ -1,7 +1,8 @@
 // Céu da abertura: lua, serra, torre e névoa num único shader. As letras surgem quando a luz passa por trás delas.
+import { FRAG_CENAS } from './cenas.js';
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAG = `precision highp float;
-uniform vec2 R;uniform float T;uniform float K;uniform float V;uniform sampler2D L;uniform float A;
+uniform vec2 R;uniform float T;uniform float K;uniform float V;uniform sampler2D L;uniform float A;uniform float F;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return v;}
@@ -56,24 +57,27 @@ void main(){
   c=mix(c,vec3(.34,.45,.405),clamp(smoothstep(.36,.82,base)*smoothstep(.02,-.52,q.y)*.82,0.,1.));
   c*=1.-.42*pow(length(q/vec2(max(asp,.8),1.05)),2.4);
   c+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.022;
-  gl_FragColor=vec4(pow(max(c,0.),vec3(.92)),1.);
+  gl_FragColor=vec4(pow(max(c,0.),vec3(.92))*F,1.);
 }`;
 
 export async function criarCeu(tela, { parado = false } = {}) {
   const gl = tela.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const compilar = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compilar(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, compilar(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return null; }
-  gl.useProgram(prog);
+  const montar = (frag, nomes) => {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compilar(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compilar(gl.FRAGMENT_SHADER, frag));
+    gl.bindAttribLocation(prog, 0, 'p');
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return null; }
+    return { prog, u: Object.fromEntries(nomes.map((k) => [k, gl.getUniformLocation(prog, k)])) };
+  };
+  const titulo = montar(FRAG, ['R', 'T', 'K', 'V', 'A', 'L', 'F']), cenas = montar(FRAG_CENAS, ['R', 'T', 'S', 'C', 'F']);
+  if (!titulo) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const p = gl.getAttribLocation(prog, 'p');
-  gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['R', 'T', 'K', 'V', 'A', 'L'].map((k) => [k, gl.getUniformLocation(prog, k)]));
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   await document.fonts.load('200px Gloock', 'Santa Névoa').catch(() => {});
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -101,9 +105,17 @@ export async function criarCeu(tela, { parado = false } = {}) {
     larguraTitulo = Math.min((innerWidth / innerHeight) * 1.08, 1.18);
   };
   medir();
-  const estado = { k: parado ? 1 : 0, titulo: 1, rodando: false };
+  const estado = { k: parado ? 1 : 0, titulo: 1, cena: -1, c: 0, f: 1, temCenas: !!cenas, rodando: false };
   let ultimo = 0, lentos = 0, relogio = 0;
   function pintar() {
+    if (estado.cena >= 0 && cenas) {
+      const { prog, u } = cenas; gl.useProgram(prog);
+      gl.uniform2f(u.R, tela.width, tela.height); gl.uniform1f(u.T, relogio % 3600);
+      gl.uniform1f(u.S, estado.cena); gl.uniform1f(u.C, estado.c); gl.uniform1f(u.F, estado.f);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      return;
+    }
+    const { prog, u } = titulo; gl.useProgram(prog); gl.uniform1f(u.F, estado.f);
     gl.uniform2f(u.R, tela.width, tela.height);
     gl.uniform1f(u.T, relogio % 3600); gl.uniform1f(u.K, estado.k); gl.uniform1f(u.V, estado.titulo); gl.uniform1f(u.A, larguraTitulo); gl.uniform1i(u.L, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
