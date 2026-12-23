@@ -33,7 +33,7 @@ def quadro(t):
             if c=='dupla' and b-a-k<5:im=im*((b-a-k)/5)
             if c=='velas' and k<14:im=im*(k/14)
     # brilho e halação
-    lin=im**2.2;s=cv2.resize(lin,(W//2,H//2),interpolation=cv2.INTER_AREA);l=s.max(-1,keepdims=True);br=s*np.clip((l-.30)/.5,0,1);g=sum(cv2.GaussianBlur(br,(0,0),e)*p for e,p in((3,.30),(11,.26),(34,.24)))
+    lin=im**2.2;s=cv2.resize(lin,(W//2,H//2),interpolation=cv2.INTER_AREA);l=s.max(-1,keepdims=True);br=s*np.clip((l-.30)/.5,0,1);g=sum(cv2.GaussianBlur(br,(0,0),e)*p for e,p in((3,.24),(11,.18),(34,.14)))
     an=cv2.GaussianBlur(s*np.clip((l-.75)/.25,0,1),(0,0),sigmaX=70,sigmaY=1.1)*.35;g=g+an*np.float32([1.0,.55,.55]);g=cv2.resize(g,(W,H))
     ha=cv2.resize(cv2.GaussianBlur(br,(0,0),7),(W,H))*np.float32([.02,.10,.34]);lin=lin+g+ha
     if fl:lin=lin*(1+fl*1.6)+np.float32([.20,.42,.9])*fl*.32

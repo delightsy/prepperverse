@@ -105,6 +105,8 @@ def livro_fechado(abre=None,dur=26):
     o,q=pilha(1,'pg_bruxa_d.jpg' if abre else 'pg_rosto.jpg',.999,(.5,21,62) if abre else None)
     if abre:
         z=pilha(-1,'pg_dupla_e.jpg',.002,(.5,38,77));z[0].location=z[1].location=(0,0,.007)
+        for x in z:
+            for f,q in((1,True),(35,True),(36,False)):x.hide_render=q;x.keyframe_insert('hide_render',frame=f)
     for x in(o,q):x.location=(0,0,.007)
     # lombada
     v=[];na=16
@@ -148,7 +150,7 @@ def abre(fmt,**k):
     s=novo(fmt,**k);p=P(s);n=80;aura(1.,n);mesa();mt=cera();livro_fechado(4,26)
     for i,(x,y,h,r) in enumerate(((-.33,.21,.20,.030),(-.38,.02,.10,.027),(.37,.26,.24,.031),(.44,.08,.13,.027),(.05,.34,.16,.028),(-.12,.38,.25,.027),(.25,.40,.12,.029),(-.36,-.22,.07,.028),(.42,-.20,.08,.027))):vela((x,y,0),h,r,40+i,mt,q=n,E=.75)
     caveira((-.50,.40,0),math.radians(25));livros((.66,.40,0,.3),3,5)
-    pgs=['pg_bruxa_d.jpg','pg_vampiro_e.jpg','pg_lobo_d.jpg','pg_dupla_e.jpg',None]
+    pgs=['pg_bruxa_d.jpg','pg_vampiro_e.jpg','pg_lobo_d.jpg','pg_dupla_e.jpg','pg_vampiro_d.jpg']
     for i in range(15):
         o=folha('pg_rosto.jpg' if i==0 else pgs[(i*2)%5],'pg_bruxa_e.jpg' if i==14 else pgs[(i*2+1)%5],21+i*2.75,15,.004+i*.0354,.006,i,10);o.location=(0,0,.0072+i*.00005)
     faiscas(90,((-.4,-.35,.02),(.5,.4,.5)),(1,.45,.14),16,.0009,n,.12)
