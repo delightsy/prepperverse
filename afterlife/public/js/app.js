@@ -1,5 +1,3 @@
-import { criarCeu } from './ceu.js';
-import { criarLaco } from './laco.js';
 import * as som from './som.js';
 import { criarMapa, retrato, PONTOS } from './mapa.js';
 
@@ -22,7 +20,7 @@ const FAIXAS = { critico: 'Sucesso brilhante', sucesso: 'Sucesso', parcial: 'Suc
 const DIF = { facil: 'fácil', medio: 'arriscado', dificil: 'perigoso' };
 const TIPO = { pista: 'busca pista', cura: 'recupera', vigilia: 'atrasa o sino', final: 'decisão final' };
 
-let ws, mundo, estado, registro = [], mesas = [], mapa, ceu, filaDados = [], canal = 'mesa', selecionado = null, linhagem = 'medium', aba = 'historia', poder = false, naoLidas = 0, fimPrazo = null, rodadaVista = 0, modoCasa = 'criar', tentativa = 0;
+let ws, mundo, estado, registro = [], mesas = [], mapa, filaDados = [], canal = 'mesa', selecionado = null, linhagem = 'medium', aba = 'historia', poder = false, naoLidas = 0, fimPrazo = null, rodadaVista = 0, modoCasa = 'criar', tentativa = 0;
 const convite = location.hash.slice(1).toUpperCase().match(/^[A-Z]{5}$/)?.[0];
 const guardar = (v) => { for (const a of [sessionStorage, localStorage]) try { v ? a.setItem('afterlife', JSON.stringify(v)) : a.removeItem('afterlife'); } catch {} };
 const lerDe = (a) => { try { return JSON.parse(a.getItem('afterlife')); } catch { return null; } };
@@ -32,81 +30,59 @@ function tela(nome) {
   document.body.dataset.tela = nome;
   for (const id of ['intro', 'casa', 'jogo']) $(`#${id}`).hidden = id !== nome;
   $('#som').hidden = nome === 'intro';
-  if (ceu) { nome === 'jogo' ? ceu.desligar() : ceu.ligar(); }
 }
 
 // ---------- som ----------
 function pintarSom() { const b = $('#som'), on = som.tocando(); b.textContent = on ? 'Som ligado' : 'Som desligado'; b.setAttribute('aria-pressed', on); }
-let mudo = false;
+let mudo = false, emFilme = false;
 async function ligarSom() { const ok = await som.ligar().catch(() => false); pintarSom(); return ok; }
 $('#som').onclick = async () => { mudo = som.tocando(); if (mudo) { som.desligar(); pintarSom(); } else await ligarSom(); };
 // música por padrão: qualquer primeiro toque liga, a menos que a pessoa tenha desligado
-for (const ev of ['pointerup', 'keydown']) addEventListener(ev, (e) => { if (!mudo && !som.tocando() && !e.target.closest?.('#som')) ligarSom(); });
+for (const ev of ['pointerup', 'keydown']) addEventListener(ev, (e) => { if (!mudo && !emFilme && !som.tocando() && !e.target.closest?.('#som')) ligarSom(); });
 
 // ---------- abertura ----------
-async function abertura() {
-  ceu = await criarCeu($('#ceu'), { parado, aoPintar: criarLaco($('#laco')) }).catch(() => null);
-  if (!ceu) { $('#ceu').hidden = $('#laco').hidden = true; $('#titulo-reserva').hidden = false; }
-  if (ceu) Object.assign(ceu.estado, { cena: 0, c: 0, f: 0 });
-  ceu?.ligar();
-  if (lerDe(sessionStorage) && !convite) return entrarNaCasa(); // recarregou no meio do jogo
-  // O navegador só libera som depois de um toque. Se já estiver liberado, começa sozinho.
-  if (await ligarSom()) return rodarAbertura();
-  $('#portao').hidden = false;
-  $('#portao').onclick = async () => { $('#portao').onclick = null; await ligarSom(); rodarAbertura(); };
+// Um filme com a trilha embutida, em pé ou deitado conforme a tela. O último quadro é o logo.
+const filme = $('#filme');
+async function baixarFilme() {
+  const r = await fetch(`filme/abertura-${innerWidth < innerHeight ? 'retrato' : 'paisagem'}.mp4`);
+  if (!r.ok) throw new Error('filme');
+  const total = Number(r.headers.get('content-length')) || 0, partes = []; let lido = 0;
+  for (const leitor = r.body.getReader(); ;) {
+    const { done, value } = await leitor.read(); if (done) break;
+    partes.push(value); lido += value.length;
+    if (total) $('#espera').style.setProperty('--p', Math.min(1, lido / total));
+  }
+  filme.src = URL.createObjectURL(new Blob(partes, { type: 'video/mp4' }));
+  await new Promise((ok, erro) => { filme.onloadeddata = ok; filme.onerror = erro; filme.load(); setTimeout(ok, 4000); });
 }
-// Roteiro: [duração em ms, legenda]. O fio de sangue sai de cada cena no ponto em que entra na próxima.
-const ROTEIRO = [
-  [4600, 'Tudo começou com uma gota.'],
-  [4800, 'Uma bruxa fez dela um pacto.'],
-  [4800, 'Um homem bebeu, e não morreu mais.'],
-  [5000, 'Outro sangrou, e deixou de ser homem.'],
-  [5000, 'E o sangue, para não acabar, criou o mesmo rosto duas vezes.'],
-];
-function rodarAbertura() {
-  const legenda = $('#legenda'), pular = $('#pular'), e = ceu?.estado, feitos = new Set();
-  const inicios = ROTEIRO.map((_, i) => ROTEIRO.slice(0, i).reduce((x, [d]) => x + d, 0)), total = inicios.at(-1) + ROTEIRO.at(-1)[0];
-  const uma = (k, fn) => { if (!feitos.has(k)) { feitos.add(k); fn(); } };
-  let parou = false;
-  const fim = () => {
-    if (parou) return; parou = true;
-    if (ceu) Object.assign(e, { cena: 5, c: 1, f: 1, v: 1 });
-    if (parado) ceu?.pintar();
-    legenda.textContent = ''; som.definirTensao(0);
-    pular.hidden = true; $('#atravessar').hidden = false; $('#atravessar').focus({ preventScroll: true });
-  };
-  $('#portao').hidden = true;
-  pular.onclick = fim;
-  $('#atravessar').onclick = () => { som.sopro(); entrarNaCasa(); };
-  if (parado || !ceu) return fim();
-  pular.hidden = false;
-  const inicio = performance.now();
-  const passo = (agora) => {
-    if (parou) return;
-    const t = Math.max(0, agora - inicio), n = t >= total ? 5 : inicios.findLastIndex((i) => t >= i);
-    if (n < 5) {
-      const [dura, texto] = ROTEIRO[n], c = (t - inicios[n]) / dura;
-      uma(`cena${n}`, () => { legenda.textContent = texto; som.definirTensao(0.15 + n * 0.17); if (n) som.impacto(0.45 + n * 0.12); });
-      if (n === 0 && c > 0.40) uma('gota', () => { som.gota(); som.sino(0.5); });
-      if (n === 2 && c > 0.5) uma('asas', som.sopro);
-      if (c > 0.62) uma(`sobe${n}`, () => som.subida((dura * 0.38) / 1000));
-      Object.assign(e, { cena: n, c, v: 0, f: Math.min(1, c / (n ? 0.07 : 0.25), (1 - c) / 0.05) });
-      legenda.style.opacity = Math.max(0, Math.min(1, (c - 0.20) / 0.12, (0.92 - c) / 0.08));
-    } else {
-      const r = (t - total) / 1000;
-      uma('fio', () => { legenda.textContent = ''; som.definirTensao(0.3); });
-      if (r > 2.5) uma('logo', () => { som.impacto(1.15); som.sino(0.9); });
-      // o fio se desenha no escuro; as letras surgem inteiras, no golpe, e ficam paradas
-      Object.assign(e, { cena: 5, c: Math.min(1, r / 6.5), f: Math.min(1, r / 0.8), v: r < 2.4 ? 0 : Math.min(1, ((r - 2.4) / 1.5) ** 0.7) });
-      if (r > 6.5) return fim();
-    }
-    requestAnimationFrame(passo);
-  };
-  requestAnimationFrame(passo);
+async function abertura() {
+  if (lerDe(sessionStorage) && !convite) return entrarNaCasa(); // recarregou no meio do jogo
+  if (parado) return fimDoFilme(true);
+  const espera = setTimeout(() => { $('#espera').hidden = false; }, 500);
+  try { await baixarFilme(); } catch { return fimDoFilme(true); } finally { clearTimeout(espera); $('#espera').hidden = true; }
+  // O navegador só libera som depois de um toque. Se já estiver liberado, começa sozinho.
+  if (await rodarFilme()) return;
+  $('#portao').hidden = false;
+  $('#portao').onclick = async () => { som.preparar(); $('#portao').hidden = true; if (!await rodarFilme()) fimDoFilme(true); };
+}
+async function rodarFilme() {
+  emFilme = true;
+  try { await filme.play(); } catch { emFilme = false; return false; }
+  $('#pular').hidden = false;
+  $('#pular').onclick = () => fimDoFilme(true);
+  filme.onended = () => fimDoFilme(false);
+  return true;
+}
+function fimDoFilme(pulou) {
+  if (pulou) { filme.pause(); filme.hidden = true; $('#intro').classList.add('logo'); }
+  emFilme = false; filme.onended = null;
+  $('#pular').hidden = $('#espera').hidden = true;
+  const entrar = $('#atravessar'); entrar.hidden = false; entrar.focus({ preventScroll: true });
+  entrar.onclick = () => { som.sopro(); entrarNaCasa(); };
+  ligarSom();
 }
 function entrarNaCasa() {
-  if (ceu) { Object.assign(ceu.estado, { cena: 5, c: 1, f: 1, v: 0 }); if (parado) ceu.pintar(); }
-  $('#titulo-reserva').hidden = true;
+  filme.pause(); if (filme.src) URL.revokeObjectURL(filme.src); filme.removeAttribute('src');
   if (convite) modoCasa = 'entrar';
   pintarSom(); tela(estado ? 'jogo' : 'casa'); if (!estado) pintarCasa();
 }
@@ -151,6 +127,16 @@ const receber = {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Afterlife'; });
 
 // ---------- casa ----------
+// Modelos 3D da abertura (CC BY 4.0), alterados.
+const CREDITOS = [
+  ['Werewolf', 'C-List', 'e9eac2b701e646c5a549d72acc399962'],
+  ['Werewolf bust', 'João Lacerda', 'fc71a39d7ace4631a5d7ac4d6cb39903'],
+  ['vampire', 'verena boeck', '28f9b79a73fc49ebbfe95f9f4d24ff7b'],
+  ['Veiled Vestal (Raffaele Monti)', 'light_heists', 'd4714df6a4a84e2ead5cf99abd5592c4'],
+  ['Lisa - Woman Head with BlendShapes', 'skullvez', '7670d1c2742b4188a989f1b3205a628b'],
+  ['Bat Animation Fly', 'Zinaida.Kovrova', 'f72642a034744cf5966f29a85eba4d05'],
+  ['Human Skull', 'Sergey Egelsky', 'b0251e48e906418ebae34b7f811ca065'],
+];
 function pintarCasa() {
   if (!mundo) return;
   const v = (id) => $(`#${id}`)?.value ?? '';
@@ -186,6 +172,7 @@ function pintarCasa() {
             h('button', { class: 'principal' }, 'Abrir a mesa')]
           : [h('label', {}, 'Código da mesa', h('input', { id: 'f-codigo', maxlength: 5, required: true, value: codigo, class: 'codigo', autocapitalize: 'characters' })),
             h('button', { class: 'principal' }, 'Sentar à mesa'), h('h3', {}, 'Mesas abertas'), h('div', { id: 'mesas' })])),
+    h('details', { class: 'nota' }, h('summary', {}, 'Créditos da abertura'), h('p', {}, 'Modelos 3D do Sketchfab, sob licença CC BY 4.0, com alterações:'), h('ul', {}, CREDITOS.map(([n, a, i]) => h('li', {}, h('a', { href: `https://sketchfab.com/3d-models/${i}`, target: '_blank', rel: 'noopener' }, n), `, de ${a}`)))),
   ]));
   pintarMesas();
 }
@@ -216,7 +203,7 @@ function pintarJogo() {
   $('#topo').replaceChildren(
     h('div', {}, h('b', {}, j.titulo), h('button', { class: 'discreto', title: 'Copiar convite', onclick: () => navigator.clipboard?.writeText(`${location.origin}${location.pathname}#${j.codigo}`).then(() => avisar('Convite copiado.'), () => avisar(`Código: ${j.codigo}`)) }, `Convite ${j.codigo}`)),
     h('div', { class: 'badaladas', role: 'img', 'aria-label': `${j.badaladas} de ${mundo.limites.badaladas} badaladas` }, Array.from({ length: mundo.limites.badaladas }, (_, i) => h('i', { class: i < j.badaladas ? 'on' : '' }))),
-    h('button', { class: 'discreto', onclick: () => { if (confirm('Sair desta mesa?')) { pedir({ t: 'sair' }); guardar(null); estado = null; registro = []; history.replaceState(null, '', location.pathname); $('#jogo').replaceChildren(); som.definirTensao(0); tela('casa'); pintarCasa(); } } }, 'Sair'));
+    h('button', { class: 'discreto', onclick: ({ target: b }) => { if (b.dataset.certeza) { pedir({ t: 'sair' }); guardar(null); estado = null; registro = []; history.replaceState(null, '', location.pathname); $('#jogo').replaceChildren(); som.definirTensao(0); tela('casa'); pintarCasa(); } else { b.dataset.certeza = 1; b.textContent = 'Sair mesmo?'; setTimeout(() => { delete b.dataset.certeza; b.textContent = 'Sair'; }, 3000); } } }, 'Sair'));
   mapa.atualizar({ estado, selecionado });
   const vista = `${meu.local}|${aba}`;
   if (vista !== vistaMapa) { vistaMapa = vista; centralizar(); }

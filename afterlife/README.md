@@ -57,6 +57,24 @@ O modelo padrão exige retenção de dados por 30 dias na Anthropic. O pedido us
 - `server/textos.js`: textos do mestre de reserva (spoilers)
 - `server/regras.js`, `server/mesa.js`: dados, custos e rodadas
 - `server/mestre-ia.js`: instruções e formato de resposta da IA
-- `public/js/cenas.js`, `silhuetas.js`, `laco.js` e `ceu.js`: abertura e logo; `som.js`: trilha gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
+- `public/filme/`: abertura pronta (em pé e deitada), renderizada com os scripts de `filme/`; `public/js/som.js`: trilha do jogo, gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
 
 Fontes Cinzel, Cinzel Decorative, Gloock, Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1.
+
+## Refazer a abertura
+
+Os scripts em `filme/` usam Blender como módulo (`pip install bpy==5.2.6 numpy pillow opencv-python-headless scipy shapely skia-pathops fonttools brotli`, Python 3.13). Ordem: baixar os modelos em `obj/` e as fontes em `f/`, `gravura.py`, `paginas.py`, `render.py <P|L> <cena>`, `trilha.py`, `pos.py <P|L> saida.mp4`.
+
+## Créditos da abertura
+
+Modelos 3D sob CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), com materiais, pelo, luz e pose alterados:
+
+- "Werewolf", de C-List: https://sketchfab.com/3d-models/e9eac2b701e646c5a549d72acc399962
+- "Werewolf bust", de João Lacerda: https://sketchfab.com/3d-models/fc71a39d7ace4631a5d7ac4d6cb39903
+- "vampire", de verena boeck: https://sketchfab.com/3d-models/28f9b79a73fc49ebbfe95f9f4d24ff7b
+- "Veiled Vestal (Raffaele Monti)", de light_heists: https://sketchfab.com/3d-models/d4714df6a4a84e2ead5cf99abd5592c4
+- "Lisa - Woman Head with BlendShapes", de skullvez: https://sketchfab.com/3d-models/7670d1c2742b4188a989f1b3205a628b
+- "Bat Animation Fly", de Zinaida.Kovrova: https://sketchfab.com/3d-models/f72642a034744cf5966f29a85eba4d05
+- "Human Skull", de Sergey Egelsky: https://sketchfab.com/3d-models/b0251e48e906418ebae34b7f811ca065
+
+Grimório, velas, páginas, gravuras, espelho, logo e trilha foram feitos para este jogo.

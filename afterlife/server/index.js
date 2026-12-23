@@ -10,7 +10,7 @@ import { criarMestreIA } from './mestre-ia.js';
 import { LINHAGENS, LOCAIS, ATRIBUTOS, BADALADAS_MAX, VIDA_MAX, SOMBRA_MAX } from './mundo.js';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 const MAX_MESAS = Number(process.env.MAX_MESAS) || 100;
 
@@ -25,8 +25,9 @@ export function criarServidor({ mestreIA = criarMestreIA(), opcoesMesa = {} } = 
       const corpo = await readFile(arquivo);
       res.writeHead(200, {
         'Content-Type': MIME[path.extname(arquivo)] ?? 'application/octet-stream',
-        'Cache-Control': arquivo.endsWith('.woff2') ? 'public, max-age=31536000' : 'no-cache',
+        'Cache-Control': /\.(woff2|mp4)$/.test(arquivo) ? arquivo.endsWith('.mp4') ? 'public, max-age=86400' : 'public, max-age=31536000' : 'no-cache',
         'X-Content-Type-Options': 'nosniff',
+        'Content-Length': corpo.length,
       });
       res.end(corpo);
     } catch { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Não encontrado'); }
