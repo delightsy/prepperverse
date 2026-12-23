@@ -56,6 +56,26 @@ export function sopro() {
   s.connect(f).connect(g).connect(sala); s.start();
 }
 
+// ---- momentos da abertura ----
+export function impacto(forca = 1) { // golpe grave com metais surdos por cima
+  if (!ligado) return;
+  const t = ctx.currentTime + 0.02, o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(27, t + 0.9);
+  g.gain.setValueAtTime(0.42 * forca, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+  o.connect(g).connect(saida); o.start(t); o.stop(t + 2.5);
+  for (const [n, d] of [[26, -8], [26, 7], [38, -5], [45, 6], [50, 0]]) voz(hz(n), t, { tipo: 'sawtooth', pico: 0.045 * forca, ataque: 0.09, dura: 3.2, corte: 260 + 240 * forca, desvio: d, pan: d / 14, seco: 0.7 });
+}
+export function subida(seg) { // cordas e ar que crescem até o corte
+  if (!ligado) return;
+  const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seg), ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(240, t); f.frequency.exponentialRampToValueAtTime(3800, t + seg);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + seg * 0.96); g.gain.linearRampToValueAtTime(0.0001, t + seg);
+  s.connect(f).connect(g).connect(saida); g.connect(sala); s.start(t);
+  for (const n of [62, 65, 69]) for (const dv of [-9, 8]) { const o = ctx.createOscillator(), v = ctx.createGain(), l = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.detune.value = dv; o.frequency.setValueAtTime(hz(n), t); o.frequency.linearRampToValueAtTime(hz(n + 1), t + seg); l.type = 'lowpass'; l.frequency.setValueAtTime(300, t); l.frequency.linearRampToValueAtTime(2400, t + seg); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.018, t + seg * 0.95); v.gain.linearRampToValueAtTime(0.0001, t + seg); o.connect(l).connect(v).connect(sala); v.connect(saida); o.start(t); o.stop(t + seg + 0.05); }
+}
+export function gota() { if (ligado) { const t = ctx.currentTime + 0.01, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.09); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g).connect(sala); g.connect(saida); o.start(t); o.stop(t + 0.3); } }
+
 // Cada compasso dura ~6,4 s e encurta um pouco conforme a noite avança.
 function agendar() {
   while (proximo < ctx.currentTime + 1.5) {

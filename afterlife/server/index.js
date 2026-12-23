@@ -119,7 +119,7 @@ export function criarServidor({ mestreIA = criarMestreIA(), opcoesMesa = {} } = 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const porta = Number(process.env.PORT) || 3000;
   criarServidor().http.listen(porta, () => {
-    console.log(`Santa Névoa aberta em http://localhost:${porta}`);
+    console.log(`Afterlife aberta em http://localhost:${porta}`);
     console.log(process.env.ANTHROPIC_API_KEY ? 'Mestre: IA' : 'Mestre: reserva (defina ANTHROPIC_API_KEY para ligar o mestre de IA)');
   });
 }

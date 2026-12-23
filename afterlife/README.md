@@ -1,4 +1,4 @@
-# Santa Névoa
+# Afterlife
 
 RPG de mistério para 2 a 6 pessoas, jogado por chat. O sino da Matriz voltou a tocar sem corda, e o grupo tem doze badaladas para descobrir quem ele está chamando.
 
@@ -9,7 +9,7 @@ História, personagens, mapa, visual e trilha são originais.
 Precisa de Node 20 ou mais novo.
 
 ```bash
-cd santa-nevoa
+cd afterlife
 npm install
 npm start          # http://localhost:3000
 npm test
@@ -38,7 +38,7 @@ O modelo padrão exige retenção de dados por 30 dias na Anthropic. O pedido us
 
 ## Publicar
 
-É um servidor com WebSocket, então GitHub Pages não serve. Num serviço como Render, Railway ou Fly: diretório `santa-nevoa`, instalação `npm install`, início `npm start`, e a chave como variável secreta. Use **uma única instância**: as mesas ficam na memória e somem quando o servidor reinicia.
+É um servidor com WebSocket, então GitHub Pages não serve. Num serviço como Render, Railway ou Fly: diretório `afterlife`, instalação `npm install`, início `npm start`, e a chave como variável secreta. Use **uma única instância**: as mesas ficam na memória e somem quando o servidor reinicia.
 
 ## Demonstração sem servidor
 
@@ -57,6 +57,6 @@ O modelo padrão exige retenção de dados por 30 dias na Anthropic. O pedido us
 - `server/textos.js`: textos do mestre de reserva (spoilers)
 - `server/regras.js`, `server/mesa.js`: dados, custos e rodadas
 - `server/mestre-ia.js`: instruções e formato de resposta da IA
-- `public/js/cenas.js` e `ceu.js`: abertura; `som.js`: trilha gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
+- `public/js/cenas.js`, `silhuetas.js`, `laco.js` e `ceu.js`: abertura e logo; `som.js`: trilha gerada ao vivo; `mapa.js`: mapa; `app.js`: interface
 
-Fontes Gloock, Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1.
+Fontes Cinzel, Cinzel Decorative, Gloock, Alegreya e Alegreya Sans, sob a SIL Open Font License 1.1.

@@ -1,4 +1,4 @@
-// Mapa de Santa Névoa, desenhado em SVG. Clicar num lugar abre seus detalhes.
+// Mapa de Serra Morta, desenhado em SVG. Clicar num lugar abre seus detalhes.
 const NS = 'http://www.w3.org/2000/svg';
 export const s = (tag, attrs = {}, ...filhos) => {
   const e = document.createElementNS(NS, tag);
@@ -47,7 +47,7 @@ export function sigilo(linhagem) {
 export const retrato = (linhagem) => s('svg', { viewBox: '-12 -12 24 24', class: `retrato l-${linhagem}`, 'aria-hidden': 'true' }, sigilo(linhagem));
 
 export function criarMapa({ locais, aoEscolher }) {
-  const svg = s('svg', { viewBox: '0 0 960 700', role: 'group', 'aria-label': 'Mapa de Santa Névoa', preserveAspectRatio: 'xMidYMid slice' });
+  const svg = s('svg', { viewBox: '0 0 960 700', role: 'group', 'aria-label': 'Mapa de Serra Morta', preserveAspectRatio: 'xMidYMid slice' });
   const grad = (id, tipo, paradas, extra = {}) => s(tipo, { id, ...extra }, ...paradas.map(([o, c, a = 1]) => s('stop', { offset: o, 'stop-color': c, 'stop-opacity': a })));
   svg.append(s('defs', {},
     grad('m-chao', 'linearGradient', [[0, '#1d3f35'], [1, '#13302a']], { x2: 0, y2: 1 }),

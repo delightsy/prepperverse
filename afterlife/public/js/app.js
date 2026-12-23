@@ -1,5 +1,5 @@
 import { criarCeu } from './ceu.js';
-import { DURACAO, LEGENDAS } from './cenas.js';
+import { criarLaco } from './laco.js';
 import * as som from './som.js';
 import { criarMapa, retrato, PONTOS } from './mapa.js';
 
@@ -24,8 +24,8 @@ const TIPO = { pista: 'busca pista', cura: 'recupera', vigilia: 'atrasa o sino',
 
 let ws, mundo, estado, registro = [], mesas = [], mapa, ceu, filaDados = [], canal = 'mesa', selecionado = null, linhagem = 'medium', aba = 'historia', poder = false, naoLidas = 0, fimPrazo = null, rodadaVista = 0, modoCasa = 'criar', tentativa = 0;
 const convite = location.hash.slice(1).toUpperCase().match(/^[A-Z]{5}$/)?.[0];
-const guardar = (v) => { for (const a of [sessionStorage, localStorage]) try { v ? a.setItem('santa-nevoa', JSON.stringify(v)) : a.removeItem('santa-nevoa'); } catch {} };
-const lerDe = (a) => { try { return JSON.parse(a.getItem('santa-nevoa')); } catch { return null; } };
+const guardar = (v) => { for (const a of [sessionStorage, localStorage]) try { v ? a.setItem('afterlife', JSON.stringify(v)) : a.removeItem('afterlife'); } catch {} };
+const lerDe = (a) => { try { return JSON.parse(a.getItem('afterlife')); } catch { return null; } };
 
 function avisar(texto) { const a = $('#aviso'); a.textContent = texto; a.classList.add('ver'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('ver'), 4200); }
 function tela(nome) {
@@ -45,9 +45,9 @@ for (const ev of ['pointerup', 'keydown']) addEventListener(ev, (e) => { if (!mu
 
 // ---------- abertura ----------
 async function abertura() {
-  ceu = await criarCeu($('#ceu'), { parado }).catch(() => null);
-  if (!ceu) { $('#ceu').hidden = true; $('#titulo-reserva').hidden = false; }
-  if (ceu) ceu.estado.f = 0;
+  ceu = await criarCeu($('#ceu'), { parado, aoPintar: criarLaco($('#laco')) }).catch(() => null);
+  if (!ceu) { $('#ceu').hidden = $('#laco').hidden = true; $('#titulo-reserva').hidden = false; }
+  if (ceu) Object.assign(ceu.estado, { cena: 0, c: 0, f: 0 });
   ceu?.ligar();
   if (lerDe(sessionStorage) && !convite) return entrarNaCasa(); // recarregou no meio do jogo
   // O navegador só libera som depois de um toque. Se já estiver liberado, começa sozinho.
@@ -55,12 +55,22 @@ async function abertura() {
   $('#portao').hidden = false;
   $('#portao').onclick = async () => { $('#portao').onclick = null; await ligarSom(); rodarAbertura(); };
 }
+// Roteiro: [duração em ms, legenda]. O fio de sangue sai de cada cena no ponto em que entra na próxima.
+const ROTEIRO = [
+  [4600, 'Tudo começou com uma gota.'],
+  [4800, 'Uma bruxa fez dela um pacto.'],
+  [4800, 'Um homem bebeu, e não morreu mais.'],
+  [5000, 'Outro sangrou, e deixou de ser homem.'],
+  [5000, 'E o sangue, para não acabar, criou o mesmo rosto duas vezes.'],
+];
 function rodarAbertura() {
-  const legenda = $('#legenda'), pular = $('#pular');
-  let parou = false, cena = -1;
+  const legenda = $('#legenda'), pular = $('#pular'), e = ceu?.estado, feitos = new Set();
+  const inicios = ROTEIRO.map((_, i) => ROTEIRO.slice(0, i).reduce((x, [d]) => x + d, 0)), total = inicios.at(-1) + ROTEIRO.at(-1)[0];
+  const uma = (k, fn) => { if (!feitos.has(k)) { feitos.add(k); fn(); } };
+  let parou = false;
   const fim = () => {
     if (parou) return; parou = true;
-    if (ceu) Object.assign(ceu.estado, { k: 1, cena: -1, f: 1 });
+    if (ceu) Object.assign(e, { cena: 5, c: 1, f: 1, v: 1 });
     if (parado) ceu?.pintar();
     legenda.textContent = ''; som.definirTensao(0);
     pular.hidden = true; $('#atravessar').hidden = false; $('#atravessar').focus({ preventScroll: true });
@@ -70,27 +80,32 @@ function rodarAbertura() {
   $('#atravessar').onclick = () => { som.sopro(); entrarNaCasa(); };
   if (parado || !ceu) return fim();
   pular.hidden = false;
-  const total = ceu.estado.temCenas ? LEGENDAS.length : 0, inicio = performance.now();
+  const inicio = performance.now();
   const passo = (agora) => {
     if (parou) return;
-    const t = Math.max(0, agora - inicio), n = Math.floor(t / DURACAO), e = ceu.estado;
-    if (n < total) {
-      const c = (t % DURACAO) / DURACAO;
-      if (n !== cena) { cena = n; som.sino(0.5 + n * 0.12); som.definirTensao(0.2 + n * 0.2); legenda.textContent = LEGENDAS[n]; }
-      Object.assign(e, { cena: n, c, f: Math.min(1, c / 0.14, (1 - c) / 0.1) });
-      legenda.style.opacity = Math.max(0, Math.min(1, (c - 0.16) / 0.14, (0.93 - c) / 0.1));
+    const t = Math.max(0, agora - inicio), n = t >= total ? 5 : inicios.findLastIndex((i) => t >= i);
+    if (n < 5) {
+      const [dura, texto] = ROTEIRO[n], c = (t - inicios[n]) / dura;
+      uma(`cena${n}`, () => { legenda.textContent = texto; som.definirTensao(0.15 + n * 0.17); if (n) som.impacto(0.45 + n * 0.12); });
+      if (n === 0 && c > 0.40) uma('gota', () => { som.gota(); som.sino(0.5); });
+      if (n === 2 && c > 0.5) uma('asas', som.sopro);
+      if (c > 0.62) uma(`sobe${n}`, () => som.subida((dura * 0.38) / 1000));
+      Object.assign(e, { cena: n, c, v: 0, f: Math.min(1, c / (n ? 0.07 : 0.25), (1 - c) / 0.05) });
+      legenda.style.opacity = Math.max(0, Math.min(1, (c - 0.20) / 0.12, (0.92 - c) / 0.08));
     } else {
-      if (cena !== 99) { cena = 99; legenda.textContent = ''; som.sopro(); }
-      const r = t - total * DURACAO, x = Math.min(1, Math.max(0, (r - 700) / 7200));
-      Object.assign(e, { cena: -1, f: Math.min(1, r / 900), k: x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2 });
-      if (x >= 1) { som.sino(1); return fim(); }
+      const r = (t - total) / 1000;
+      uma('fio', () => { legenda.textContent = ''; som.definirTensao(0.3); });
+      if (r > 2.5) uma('logo', () => { som.impacto(1.15); som.sino(0.9); });
+      // o fio se desenha no escuro; as letras surgem inteiras, no golpe, e ficam paradas
+      Object.assign(e, { cena: 5, c: Math.min(1, r / 6.5), f: Math.min(1, r / 0.8), v: r < 2.4 ? 0 : Math.min(1, ((r - 2.4) / 1.5) ** 0.7) });
+      if (r > 6.5) return fim();
     }
     requestAnimationFrame(passo);
   };
   requestAnimationFrame(passo);
 }
 function entrarNaCasa() {
-  if (ceu) { Object.assign(ceu.estado, { k: 1, cena: -1, f: 1, titulo: 0 }); if (parado) ceu.pintar(); }
+  if (ceu) { Object.assign(ceu.estado, { cena: 5, c: 1, f: 1, v: 0 }); if (parado) ceu.pintar(); }
   $('#titulo-reserva').hidden = true;
   if (convite) modoCasa = 'entrar';
   pintarSom(); tela(estado ? 'jogo' : 'casa'); if (!estado) pintarCasa();
@@ -102,7 +117,7 @@ function conectar() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
   ws.onopen = () => { tentativa = 0; document.body.classList.remove('sem-rede'); const c = lerDe(sessionStorage); if (c && (!convite || c.codigo === convite)) pedir({ t: 'voltar', ...c }); };
   ws.onclose = (e) => {
-    if (e.code === 4001) { estado = null; try { sessionStorage.removeItem('santa-nevoa'); } catch {} avisar('Seu personagem foi aberto em outra aba.'); tela('casa'); pintarCasa(); }
+    if (e.code === 4001) { estado = null; try { sessionStorage.removeItem('afterlife'); } catch {} avisar('Seu personagem foi aberto em outra aba.'); tela('casa'); pintarCasa(); }
     document.body.classList.add('sem-rede'); setTimeout(conectar, Math.min(8000, 600 * 2 ** tentativa++));
   };
   ws.onmessage = ({ data }) => { const m = JSON.parse(data); receber[m.t]?.(m); };
@@ -115,7 +130,7 @@ const receber = {
     const antes = estado; estado = m.estado;
     fimPrazo = estado.resta != null ? Date.now() + estado.resta : null;
     if (estado.rodada !== rodadaVista) { if (rodadaVista && estado.rodada > 1) som.sino(0.6); rodadaVista = estado.rodada; poder = false; }
-    if (antes && estado.fase === 'escolha' && antes.fase !== 'escolha' && document.hidden) document.title = 'Sua vez em Santa Névoa';
+    if (antes && estado.fase === 'escolha' && antes.fase !== 'escolha' && document.hidden) document.title = 'Sua vez em Afterlife';
     som.definirTensao(estado.fase === 'lobby' ? 0 : estado.naTorre ? 1 : estado.badaladas / 12);
     if (document.body.dataset.tela !== 'jogo' && document.body.dataset.tela !== 'intro') tela('jogo');
     pintarJogo();
@@ -133,7 +148,7 @@ const receber = {
   perdida() { guardar(null); estado = null; history.replaceState(null, '', location.pathname); avisar('Aquela mesa já não existe.'); if (document.body.dataset.tela !== 'intro') { tela('casa'); pintarCasa(); } },
   erro(m) { avisar(m.texto); },
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Santa Névoa'; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = 'Afterlife'; });
 
 // ---------- casa ----------
 function pintarCasa() {
@@ -149,7 +164,7 @@ function pintarCasa() {
     else pedir({ t: 'entrar', codigo: v('f-codigo'), personagem });
   };
   $('#casa').replaceChildren(...so([
-    h('header', {}, h('p', { class: 'marca' }, 'Santa Névoa'), h('p', {}, 'O sino da Matriz voltou a tocar sem corda. Junte de 2 a 6 pessoas, decidam juntos e descubram quem ele está chamando.')),
+    h('header', {}, h('p', { class: 'marca' }, 'Afterlife'), h('p', {}, 'Em Serra Morta, o sino da Matriz voltou a tocar sem corda. Junte de 2 a 6 pessoas, decidam juntos e descubram quem ele está chamando.')),
     guardada && h('button', { class: 'principal', onclick: () => pedir({ t: 'voltar', ...guardada }) }, `Voltar para a mesa ${guardada.codigo}`),
     h('form', { onsubmit: enviar, autocomplete: 'off' },
       h('section', { class: 'quem' },
@@ -249,7 +264,7 @@ function pintarVez(meu) {
     const n = estado.jogadores.length;
     return v.replaceChildren(h('p', {}, n < 2 ? `Mande o código ${estado.codigo} para o grupo. Faltam pessoas para começar (mínimo 2).` : `${n} de 6 pessoas à mesa.`), dono ? h('button', { class: 'principal', disabled: n < 2, onclick: () => pedir({ t: 'comecar' }) }, 'Começar a noite') : h('p', { class: 'nota' }, `Esperando ${nomeDono} começar.`));
   }
-  if (estado.fase === 'fim') return v.replaceChildren(h('p', {}, estado.final?.vitoria ? 'Santa Névoa amanheceu.' : 'A névoa ficou com esta noite.'), dono ? h('button', { class: 'principal', onclick: () => { registro = []; pedir({ t: 'recomecar' }); setTimeout(repintarConversa, 150); } }, 'Jogar outra noite') : h('p', { class: 'nota' }, `${nomeDono} pode abrir outra noite.`));
+  if (estado.fase === 'fim') return v.replaceChildren(h('p', {}, estado.final?.vitoria ? 'Serra Morta amanheceu.' : 'A névoa ficou com esta noite.'), dono ? h('button', { class: 'principal', onclick: () => { registro = []; pedir({ t: 'recomecar' }); setTimeout(repintarConversa, 150); } }, 'Jogar outra noite') : h('p', { class: 'nota' }, `${nomeDono} pode abrir outra noite.`));
   if (estado.fase === 'narrando') return v.replaceChildren(h('p', { class: 'narrando' }, 'O mestre está escrevendo'));
   if (meu.caido) return v.replaceChildren(h('p', {}, 'Você está sem forças. Na próxima rodada, volta com um pouco mais de sombra.'));
 

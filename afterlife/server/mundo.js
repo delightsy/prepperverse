@@ -1,4 +1,4 @@
-// O mundo de Santa Névoa: lugares, linhagens, pistas e o segredo da cidade.
+// O mundo de Serra Morta: lugares, linhagens, pistas e o segredo da cidade.
 
 export const ATRIBUTOS = {
   corpo: 'Corpo',
@@ -16,17 +16,17 @@ export const PISTAS_POR_GRUPO = { 2: 6, 3: 8, 4: 10, 5: 11, 6: 12 };
 
 export const LINHAGENS = {
   sedenta: {
-    nome: 'Sedenta', resumo: 'Morreu uma vez. A fome ficou.',
+    nome: 'Vampiro', resumo: 'Morreu uma vez. A fome ficou.',
     atributos: { corpo: 3, astucia: 2, vontade: 0, oculto: 2 },
     poder: { nome: 'Fome antiga', texto: 'Rola dois dados e fica com o maior. Custa 1 de Sombra.' },
   },
   uivante: {
-    nome: 'Uivante', resumo: 'A lua chama, e o corpo responde.',
+    nome: 'Lobisomem', resumo: 'A lua chama, e o corpo responde.',
     atributos: { corpo: 4, astucia: 1, vontade: 2, oculto: 0 },
     poder: { nome: 'Pele rasgada', texto: 'Soma 6 à rolagem. Custa 1 de Vida.' },
   },
   benzedeira: {
-    nome: 'Benzedeira', resumo: 'Herdou as rezas que o padre finge não ouvir.',
+    nome: 'Bruxa', resumo: 'Herdou as rezas que o padre finge não ouvir.',
     atributos: { corpo: 0, astucia: 1, vontade: 3, oculto: 3 },
     poder: { nome: 'Arruda e sal', texto: 'Uma falha sua vira sucesso com custo.' },
   },
@@ -41,9 +41,9 @@ export const LINHAGENS = {
     poder: { nome: 'Voz emprestada', texto: 'Se o dado cair em 9 ou menos, rola de novo.' },
   },
   herdeira: {
-    nome: 'Herdeira', resumo: 'Sangue humano, e um sobrenome que abre portas.',
+    nome: 'Duplicata', resumo: 'Alguém tem o seu rosto, e chegou à cidade antes de você.',
     atributos: { corpo: 1, astucia: 4, vontade: 2, oculto: 0 },
-    poder: { nome: 'Todos comigo', texto: 'Quem estiver no mesmo lugar soma 3 à rolagem, você também.' },
+    poder: { nome: 'Em dois lugares', texto: 'Quem estiver no mesmo lugar soma 3 à rolagem, você também.' },
   },
 };
 
