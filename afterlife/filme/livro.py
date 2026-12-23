@@ -106,7 +106,7 @@ def livro_fechado(abre=None,dur=26):
     if abre:
         z=pilha(-1,'pg_dupla_e.jpg',.002,(.5,38,77));z[0].location=z[1].location=(0,0,.007)
         for x in z:
-            for f,q in((1,True),(35,True),(36,False)):x.hide_render=q;x.keyframe_insert('hide_render',frame=f)
+            for f,ve in((1,True),(35,True),(36,False)):x.hide_render=ve;x.keyframe_insert('hide_render',frame=f)
     for x in(o,q):x.location=(0,0,.007)
     # lombada
     v=[];na=16

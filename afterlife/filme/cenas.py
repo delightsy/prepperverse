@@ -136,15 +136,18 @@ def vampira(fmt,**k):
     for f,v in((1,.25),(14,.4),(24,4.2),(27,3.2),(n,3.8)):kx.data.energy=v;kx.data.keyframe_insert('energy',frame=f)
     luz('AREA',c0-d*.9-lado*.5+V((0,0,-.5)),c0,.7,(1,.25,.2),.5)
     # morcegos
-    for i in range(7):
-        a=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=f'{R}/obj/f72642a0.glb');nv=[x for x in bpy.data.objects if x not in a];rz=[x for x in nv if x.parent is None][0]
-        rn=random.Random(i*7+1);e=lig(bpy.data.objects.new('mor',None));rz.parent=e;es=.020*rn.uniform(.7,1.3);e.scale=(es,)*3;y=rn.uniform(1.6,3.6);x0=rn.uniform(-1.6,1.6);z0=rn.uniform(-.1,.9)
-        for f,t in((1,0),(n,1)):e.location=c0+d*(y-t*1.2)+lado*(x0+t*rn.choice((-1,1))*1.6)+V((0,0,z0+t*.5));e.rotation_euler=(rn.uniform(-.3,.3),0,rn.uniform(0,6));e.keyframe_insert('location',frame=f)
-        for x in nv:
-            if x.type=='MESH':
-                mm=M('mor');mm.pr(Base_Color=(.004,.004,.006,1),Roughness=.6);aplica(x,mm)
+    pr=M('mor');pr.pr(Base_Color=(.002,.002,.003,1),Roughness=.8)
+    asa=[(0,.02),(.18,.16),(.42,.22),(.80,.08),(.66,.02),(.60,-.10),(.44,-.03),(.36,-.14),(.22,-.05),(.12,-.13),(0,-.06)]
+    for i in range(9):
+        vs=[(x,y,0) for x,y in asa]+[(-x,y,0) for x,y in asa]+[(-.05,.02,.03),(.05,.02,.03),(0,-.16,0),(-.03,.10,.05),(.03,.10,.05)];na=len(asa);o=malha('mor',vs,[tuple(range(na)),tuple(range(2*na-1,na-1,-1)),(2*na,2*na+1,2*na+4,2*na+3),(2*na,2*na+2,2*na+1)],False);aplica(o,pr);co=np.array(vs)
+        bt=co.copy();bt[:,2]+=np.abs(co[:,0])*.75;bt[:,0]*=.80;k=chave(o,'cima',bt);bt=co.copy();bt[:,2]-=np.abs(co[:,0])*.55;bt[:,0]*=.86;k2=chave(o,'baixo',bt);rn=random.Random(i*7+1);fa=rn.randint(0,5)
+        for f in range(-6,n+8,3):
+            for kk,v in((k,((f//3+fa)%2)),(k2,1-((f//3+fa)%2))):kk.value=v;kk.keyframe_insert('value',frame=f+fa%3)
+        e=rn.uniform(.10,.17);o.scale=(e,)*3;y=rn.uniform(.6,1.5);sg=rn.choice((-1,1));x0=rn.uniform(-.25,.25);z0=rn.uniform(.05,.42)
+        for f,t in((1,-.5),(n,.6)):o.location=c0+d*y+lado*(x0+sg*t*1.1)+V((0,0,z0+t*.25));o.rotation_euler=(rn.uniform(.7,1.1),rn.uniform(-.3,.3),sg*.6);o.keyframe_insert('location',frame=f)
+        curvas(o,'LINEAR')
     faiscas(30,(tuple(c0-V((.7,.7,.5))),tuple(c0+V((.7,.7,.5)))),(.7,.8,1),3,.0012,60,.05)
-    camera([(1,cam0,c0+V((0,0,-.01)),c0+V((0,-.02,.02))),(n,fim,c0+V((0,0,.02)),c0+V((0,-.02,.03)))],62 if p else 50,1.6,treme=.004)
+    camera([(1,cam0,c0+V((0,0,-.01)),c0+V((0,-.02,.02))),(n,fim,c0+V((0,0,.02)),c0+V((0,-.02,.03)))],62 if p else 50,2.8,treme=.004);s.cycles.denoising_prefilter='ACCURATE'
     return s,n
 def bruxa(fmt,**k):
     s=novo(fmt,**k);p=P(s);mundo((.010,.006,.004),.5);o=importa('d4714df6',1.3);co=pts(o);n=44
