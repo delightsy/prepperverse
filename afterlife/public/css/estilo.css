@@ -32,6 +32,7 @@ label{display:grid;gap:5px;color:var(--nevoa);font-weight:500}.marcar{display:fl
 #intro.logo{background:#000 url(../filme/logo-paisagem.jpg) center/cover}
 @media(orientation:portrait){#intro.logo{background-image:url(../filme/logo-retrato.jpg)}}
 #filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#filme.inteiro{object-fit:contain}
 #intro button{z-index:1}
 #espera{position:absolute;left:0;right:0;top:50%;font:italic 20px/1.4 Alegreya,serif;color:var(--nevoa)}
 #espera::after{content:'';display:block;width:160px;height:2px;margin:14px auto;background:linear-gradient(90deg,#d9803a calc(var(--p,0)*100%),#3a1c20 0)}

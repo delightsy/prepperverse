@@ -34,7 +34,7 @@ function tela(nome) {
 
 // ---------- som ----------
 function pintarSom() { const b = $('#som'), on = som.tocando(); b.textContent = on ? 'Som ligado' : 'Som desligado'; b.setAttribute('aria-pressed', on); }
-let mudo = false, emFilme = false;
+let mudo = false, emFilme = true; // a abertura tem trilha própria: a música do jogo só entra depois dela
 async function ligarSom() { const ok = await som.ligar().catch(() => false); pintarSom(); return ok; }
 $('#som').onclick = async () => { mudo = som.tocando(); if (mudo) { som.desligar(); pintarSom(); } else await ligarSom(); };
 // música por padrão: qualquer primeiro toque liga, a menos que a pessoa tenha desligado
@@ -44,7 +44,8 @@ for (const ev of ['pointerup', 'keydown']) addEventListener(ev, (e) => { if (!mu
 // Um filme com a trilha embutida, em pé ou deitado conforme a tela. O último quadro é o logo.
 const filme = $('#filme');
 async function baixarFilme() {
-  const r = await fetch(`filme/abertura-${innerWidth < innerHeight ? 'retrato' : 'paisagem'}.mp4`);
+  let r = await fetch(`filme/abertura-${innerWidth < innerHeight ? 'retrato' : 'paisagem'}.mp4`);
+  if (!r.ok) { r = await fetch('filme/abertura-retrato.mp4'); filme.classList.add('inteiro'); }
   if (!r.ok) throw new Error('filme');
   const total = Number(r.headers.get('content-length')) || 0, partes = []; let lido = 0;
   for (const leitor = r.body.getReader(); ;) {
@@ -66,8 +67,7 @@ async function abertura() {
   $('#portao').onclick = async () => { som.preparar(); $('#portao').hidden = true; if (!await rodarFilme()) fimDoFilme(true); };
 }
 async function rodarFilme() {
-  emFilme = true;
-  try { await filme.play(); } catch { emFilme = false; return false; }
+  try { await filme.play(); } catch { return false; }
   $('#pular').hidden = false;
   $('#pular').onclick = () => fimDoFilme(true);
   filme.onended = () => fimDoFilme(false);
@@ -82,6 +82,7 @@ function fimDoFilme(pulou) {
   ligarSom();
 }
 function entrarNaCasa() {
+  emFilme = false;
   filme.pause(); if (filme.src) URL.revokeObjectURL(filme.src); filme.removeAttribute('src');
   if (convite) modoCasa = 'entrar';
   pintarSom(); tela(estado ? 'jogo' : 'casa'); if (!estado) pintarCasa();
